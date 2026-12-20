@@ -48,6 +48,15 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
 - Floating, original stylized 3D consoles scroll sideways. An original draconic martial artist (navy gi,
   dragon crest, scale shoulder armor, red sash) idles in a breathing stance, runs with the scroll, and on select
   does a special kick that sends the console flying at the camera, opening that system's game list.
+- Vision (draft, still evolving; the owner will try different looks):
+  - Setting: an endless white void, no walls, no horizon line, soft even light, like the empty white
+    loading room in The Matrix (mood reference only, no assets from the film). A faint navy glow may tie it
+    to the Kelvpad brand; to be tested.
+  - The fighter stands in the void with the consoles floating around him, both clearly visible.
+  - Scrolling moves the consoles and the fighter moves with the scroll.
+  - On select: a dragon fire roundhouse kick. A fiery dragon bursts from the kick, hits the console, and the
+    console flies at the camera and opens into that system's game list.
+  - It must look visually stunning: real 3D, particles, fire, glow, impact effects. Not flat or cartoonish.
 - Godot tells the Kotlin app which system was picked; the game list and emulation stay Lemuroid's code.
 - Lock the Godot screen to landscape (orientation changes can crash the embedded engine). Keep a simple 2D
   fallback for weak phones and Reduce Motion. Only one Godot instance per process.
