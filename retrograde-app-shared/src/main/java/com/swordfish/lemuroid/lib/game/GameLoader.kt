@@ -159,14 +159,9 @@ class GameLoader(
         context: Context,
         coreID: CoreID,
     ): File? {
-        val files =
-            sequenceOf(
-                File(context.applicationInfo.nativeLibraryDir),
-                context.filesDir,
-            )
-
-        return files
-            .flatMap { it.walkBottomUp() }
+        // Kelvpad: only load cores bundled in the app, never files from app storage.
+        return File(context.applicationInfo.nativeLibraryDir)
+            .walkBottomUp()
             .firstOrNull { it.name == coreID.libretroFileName }
     }
 

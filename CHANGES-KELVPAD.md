@@ -12,3 +12,16 @@ by section 5(a) of the GNU General Public License version 3.
 - Release signing now reads the key from environment variables; no key or password is stored in the repository.
 - Baseline profile package name updated to `site.kelvpad.app`.
 - README replaced; the original is kept as `LEMUROID-README.md`.
+
+## 2026-12-20: trim cores and remove core downloads
+
+- Only 10 cores ship: fceumm, Gambatte, mGBA, PCSX ReARMed, Stella, ProSystem, Handy,
+  Beetle PCE Fast, Beetle NGP and Beetle WonderSwan. The other 10 core files are excluded
+  from packaging in `lemuroid-app/build.gradle.kts` and from the Play feature-module lists.
+- Removed systems that used the excluded cores (SNES, Genesis, Sega CD, Master System,
+  Game Gear, N64, PSP, FinalBurn Neo, MAME 2003-Plus, Nintendo DS, DOS, Nintendo 3DS)
+  from `GameSystem.kt`, and their BIOS entries from `BiosManager.kt`. The `CoreID` and
+  `SystemID` names stay in the code for now so existing `when` statements still compile.
+- `CoreUpdaterImpl.kt` (free flavor) no longer downloads cores from GitHub; a missing core is an error.
+- `GameLoader.kt` loads cores only from the app's native library folder, never from app storage.
+- Removed the `RECORD_AUDIO` permission and microphone feature, which only the DS core used.
