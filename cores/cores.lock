@@ -2,13 +2,15 @@
 # One core per line:
 #   name | git repository | exact commit | build kind (ndk or cmake) | build folder | built library | extra build options
 # The app ships lib<name>_libretro_android.so. Changing a commit here rebuilds the cores in CI.
-# Commits pinned on 2026-12-20 (latest upstream at that date).
+# Commits pinned on 2026-12-20 (latest upstream at that date), except stella: release 7.0c, because newer
+# commits use a C++ feature the Android NDK does not have yet.
+# Small fixes needed to build a core live in cores/patches/<name>/*.patch and are applied before building.
 bsnes | https://github.com/libretro/bsnes | 63ee22f7af8f5d1ada295c2c98fd7bf261fa62a7 | ndk | bsnes/target-libretro/jni | libretro.so |
 fceumm | https://github.com/libretro/libretro-fceumm | fb919fb6fa881aaa6279b765d480220579e5c606 | ndk | jni | libretro.so |
 gambatte | https://github.com/libretro/gambatte-libretro | c0d68b5558324305da54bd5d1a31af66c4b0bf5a | ndk | libgambatte/libretro/jni | libretro.so |
 mgba | https://github.com/libretro/mgba | 0756cfb071bf1031b60777cfa02efa360a015c32 | cmake | . | mgba_libretro*.so | -DLIBMGBA_ONLY=ON -DBUILD_LIBRETRO=ON
 pcsx_rearmed | https://github.com/libretro/pcsx_rearmed | e18c57469424764a191275868fa292da5899cb42 | ndk | jni | libretro.so |
-stella | https://github.com/stella-emu/stella | 8842b8846e5266de47fadb054be8aa1ccf1b921c | ndk | src/os/libretro/jni | libretro.so |
+stella | https://github.com/stella-emu/stella | c4016ea4891cb0f90979cb35182214af4c1cb4e7 | ndk | src/os/libretro/jni | libretro.so |
 prosystem | https://github.com/libretro/prosystem-libretro | 8a88014287c7a01cd568067e5a557d0a2b2a051f | ndk | jni | libretro.so |
 handy | https://github.com/libretro/libretro-handy | bc55d462f0b2d6b073ea93dc552ebd73cec60fd1 | ndk | jni | libretro.so |
 mednafen_pce_fast | https://github.com/libretro/beetle-pce-fast-libretro | 2e08e70fdb558ad865b738d48ffab5b03c4716e7 | ndk | jni | libretro.so |
@@ -17,4 +19,4 @@ mednafen_wswan | https://github.com/libretro/beetle-wswan-libretro | 4b01295838e
 mupen64plus_next_gles3 | https://github.com/libretro/mupen64plus-libretro-nx | 8623e490a8773fcb6c10f424cebbdb0ac44e88ea | ndk | libretro/jni | libretro.so | GLES3=1
 melonds | https://github.com/libretro/melonDS | 4081e8358e66f1ea11879560be6b813dfeaab75a | ndk | jni | libretro.so |
 desmume | https://github.com/libretro/desmume | 95b4d798731caa809125b6c3c11d17cc332ff6ef | ndk | desmume/src/frontend/libretro/jni | libretro.so |
-ppsspp | https://github.com/hrydgard/ppsspp | 317499643209a798e2ef4a2d16ac0cfbeb6e3de4 | ndk | libretro/jni | libretro.so |
+ppsspp | https://github.com/hrydgard/ppsspp | 317499643209a798e2ef4a2d16ac0cfbeb6e3de4 | cmake | . | ppsspp_libretro*.so | -DLIBRETRO=ON

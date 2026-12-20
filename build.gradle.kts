@@ -24,6 +24,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version deps.versions.kotlin apply false
 }
 
+// Used by LibretroDroid's own Groovy build file.
+extra["kotlin_version"] = deps.versions.kotlin
+
 allprojects {
     repositories {
         mavenLocal()
@@ -33,6 +36,10 @@ allprojects {
     }
 
     configurations.all {
+        // Kelvpad: use LibretroDroid built from source instead of the JitPack binary.
+        resolutionStrategy.dependencySubstitution {
+            substitute(module("com.github.Swordfish90:LibretroDroid")).using(project(":libretrodroid"))
+        }
         resolutionStrategy.eachDependency {
             when (requested.group) {
                 "com.google.android.gms" -> useVersion(deps.versions.gms)
@@ -51,7 +58,14 @@ allprojects {
 
 subprojects {
     afterEvaluate {
-        if (hasProperty("android")) {
+        if (hasProperty("android") && name == "libretrodroid") {
+            // Native code built with the same NDK r28+ as the cores (16 KB page sizes).
+            extensions.configure(BaseExtension::class.java) {
+                ndkVersion = System.getenv("ANDROID_NDK_HOME")?.let { File(it).name } ?: "28.2.13676358"
+                compileSdkVersion(deps.android.compileSdkVersion)
+                buildToolsVersion(deps.android.buildToolsVersion)
+            }
+        } else if (hasProperty("android")) {
             // BaseExtension is common parent for application, library and test modules
             apply(plugin = "org.jlleitschuh.gradle.ktlint")
 

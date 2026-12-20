@@ -16,6 +16,7 @@ include(
     ":lemuroid-app-ext-free",
     ":lemuroid-app-ext-play",
     ":kelvpad-cores",
+    ":libretrodroid",
     ":baselineprofile"
 )
 
@@ -58,3 +59,6 @@ if (usePlayDynamicFeatures()) {
     project(":lemuroid_core_mednafen_ngp").projectDir = File("lemuroid-cores/lemuroid_core_mednafen_ngp")
     project(":lemuroid_core_mednafen_wswan").projectDir = File("lemuroid-cores/lemuroid_core_mednafen_wswan")
 }
+
+// Kelvpad builds LibretroDroid from source (submodule pinned to 0.14.0) with NDK r28+ for 16 KB pages.
+project(":libretrodroid").projectDir = File("libretrodroid-src/libretrodroid")

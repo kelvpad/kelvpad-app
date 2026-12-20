@@ -72,3 +72,12 @@ by section 5(a) of the GNU General Public License version 3.
 - CI timeout raised, and it uploads each core's build log and where each core came from.
 - Home screen plan in `CLAUDE.md`: random host fighter (a man and a woman), fight right on the menu with tap,
   swipe and hold controls, a fading console row, a one-second skippable kick, and a no-touch strip above the ad.
+
+## 2026-12-20: last three cores and LibretroDroid from source
+
+- Stella pinned to release 7.0c (newer commits do not build with the Android NDK yet).
+- melonDS: added `cores/patches/melonds/0001-android-gnu-strerror_r.patch` (picks the right `strerror_r` on
+  Android). `build-cores.sh` now applies any patches in `cores/patches/<core>/` before building.
+- PPSSPP is built with CMake (`-DLIBRETRO=ON`), the way its own libretro CI builds it for Android.
+- LibretroDroid 0.14.0 (GPL v3, by Filippo Scognamiglio) is now built from source as the `libretrodroid-src`
+  submodule with NDK r28+, replacing the JitPack binary, so its native library meets the 16 KB page rule.

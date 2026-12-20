@@ -40,7 +40,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: kelvpad-cores/src/main/jniLibs
-          key: kelvpad-cores-${{ hashFiles('cores/cores.lock', 'scripts/build-cores.sh') }}
+          key: kelvpad-cores-${{ hashFiles('cores/cores.lock', 'scripts/build-cores.sh', 'cores/patches/**') }}
 
       - name: Build cores from source
         if: steps.cores-cache.outputs.cache-hit != 'true'

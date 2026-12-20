@@ -25,7 +25,12 @@ fetch() { # name repo commit
   rm -rf "$src"; mkdir -p "$src"
   git -C "$src" init -q && git -C "$src" remote add origin "$2" &&
   git -C "$src" fetch -q --depth 1 origin "$3" && git -C "$src" checkout -q FETCH_HEAD &&
-  { git -C "$src" submodule update -q --init --recursive --depth 1 || true; }
+  { git -C "$src" submodule update -q --init --recursive --depth 1 || true; } || return 1
+  local p
+  for p in "$ROOT/cores/patches/$1"/*.patch; do
+    [ -f "$p" ] || continue
+    echo "applying $(basename "$p")"; git -C "$src" apply "$p" || return 1
+  done
 }
 
 build_ndk() { # name dir built extra
