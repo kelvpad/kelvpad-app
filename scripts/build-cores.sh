@@ -34,10 +34,11 @@ fetch() { # name repo commit
 }
 
 build_ndk() { # name dir built extra
-  local d="$WORK/$1/$2"
-  # shellcheck disable=SC2086
-  "$ANDROID_NDK_HOME/ndk-build" -C "$d" -j"$JOBS" APP_ABI="$ABIS" APP_PLATFORM=android-23 NDK_DEBUG=0 $4 || return 1
+  local d="$WORK/$1/$2" abi
+  # One ndk-build run per ABI: some cores' makefiles leak settings (such as melonDS's JIT) from one ABI to the next.
   for abi in $ABIS; do
+    # shellcheck disable=SC2086
+    "$ANDROID_NDK_HOME/ndk-build" -C "$d" -j"$JOBS" APP_ABI="$abi" APP_PLATFORM=android-23 NDK_DEBUG=0 $4 || return 1
     mkdir -p "$OUT/$abi"
     cp "$d/../libs/$abi/$3" "$OUT/$abi/lib$1_libretro_android.so" || return 1
   done

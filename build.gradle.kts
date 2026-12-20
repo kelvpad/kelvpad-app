@@ -64,6 +64,8 @@ subprojects {
                 ndkVersion = System.getenv("ANDROID_NDK_HOME")?.let { File(it).name } ?: "28.2.13676358"
                 compileSdkVersion(deps.android.compileSdkVersion)
                 buildToolsVersion(deps.android.buildToolsVersion)
+                // LibretroDroid 0.14.0 uses std::function without including <functional>; newer NDKs need it.
+                defaultConfig.externalNativeBuild.cmake.cppFlags("-include", "functional")
             }
         } else if (hasProperty("android")) {
             // BaseExtension is common parent for application, library and test modules

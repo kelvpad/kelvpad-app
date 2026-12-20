@@ -86,3 +86,5 @@ by section 5(a) of the GNU General Public License version 3.
 
 - Added `ASSETS-LICENSE.md`: Kelvpad's original art and brand assets are owned by Maplehaven Studio (all rights
   reserved); the code stays GPL v3. Rule added to `CLAUDE.md`.
+- `build-cores.sh` runs ndk-build once per ABI (fixes melonDS's 32-bit build picking up 64-bit JIT settings).
+- LibretroDroid is compiled with `-include functional` (a missing include that newer NDKs no longer forgive).
