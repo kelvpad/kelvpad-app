@@ -10,9 +10,10 @@ plugins {
 
 android {
     defaultConfig {
-        versionCode = 252
-        versionName = "1.17.0" // Always remember to update Cores Tag!
-        applicationId = "com.swordfish.lemuroid"
+        // Kelvpad is a fork of Lemuroid 1.17.0 (versionCode 252).
+        versionCode = 1
+        versionName = "0.1.0"
+        applicationId = "site.kelvpad.app"
     }
     flavorDimensions += listOf("opensource", "cores")
 
@@ -83,25 +84,31 @@ android {
             storeFile = file("$rootDir/debug.keystore")
         }
 
-        maybeCreate("release").apply {
-            storeFile = file("$rootDir/release.jks")
-            keyAlias = "lemuroid"
-            storePassword = "lemuroid"
-            keyPassword = "lemuroid"
+        // Kelvpad release signing. The key is never stored in the repository:
+        // it is read from environment variables (set as GitHub Actions secrets).
+        val releaseStore = System.getenv("KELVPAD_KEYSTORE_FILE")
+        if (releaseStore != null) {
+            maybeCreate("release").apply {
+                storeFile = file(releaseStore)
+                storePassword = System.getenv("KELVPAD_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KELVPAD_KEY_ALIAS")
+                keyPassword = System.getenv("KELVPAD_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
-            signingConfig = signingConfigs["release"]
+            // Unsigned when no Kelvpad key is configured.
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
-            resValue("string", "lemuroid_name", "Lemuroid")
+            resValue("string", "lemuroid_name", "Kelvpad")
         }
         getByName("debug") {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-DEBUG"
-            resValue("string", "lemuroid_name", "LemuroiDebug")
+            resValue("string", "lemuroid_name", "Kelvpad Debug")
         }
     }
 
