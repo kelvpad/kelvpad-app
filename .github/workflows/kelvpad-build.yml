@@ -10,7 +10,7 @@ jobs:
   build:
     name: Build Kelvpad (freeBundle)
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
 
     steps:
       - uses: actions/checkout@v4
@@ -46,6 +46,9 @@ jobs:
         if: steps.cores-cache.outputs.cache-hit != 'true'
         run: ./scripts/build-cores.sh
 
+      - name: Show where each core came from
+        run: cat kelvpad-cores/src/main/jniLibs/BUILT_FROM.txt
+
       - name: Print release dependency tree
         run: |
           ./gradlew :lemuroid-app:dependencies --configuration freeBundleReleaseRuntimeClasspath > dependency-tree.txt
@@ -71,5 +74,7 @@ jobs:
           path: |
             dependency-tree.txt
             alignment.md
+            kelvpad-cores/src/main/jniLibs/BUILT_FROM.txt
+            build/cores-logs/
             lemuroid-app/build/outputs/apk/freeBundle/debug/*.apk
             lemuroid-app/build/outputs/bundle/freeBundleRelease/*.aab

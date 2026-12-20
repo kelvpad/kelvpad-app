@@ -147,7 +147,6 @@ dependencies {
     "baselineProfile"(project(":baselineprofile"))
     implementation(deps.libs.androidx.profileInstaller)
 
-    "bundleImplementation"(project(":bundled-cores"))
     "bundleImplementation"(project(":kelvpad-cores"))
 
     "freeImplementation"(project(":lemuroid-app-ext-free"))

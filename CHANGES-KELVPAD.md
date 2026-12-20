@@ -62,3 +62,13 @@ by section 5(a) of the GNU General Public License version 3.
 - The CI build installs NDK r28+, builds the cores (cached until the lock file changes) and reports each
   library's 16 KB alignment, including RELRO.
 - Added `scripts/check-16kb.py`, which checks the full 16 KB rule (LOAD alignment, and RELRO aligned or filling its segment) for 64-bit libraries in CI.
+
+## 2026-12-20: all cores built from source, and the living menu plan
+
+- `cores/cores.lock` now lists all 15 cores with exact commits; `scripts/build-cores.sh` supports ndk-build and
+  CMake (mGBA), extra build options (N64 with GLES3), and falls back to the old prebuilt copy if a core fails.
+- The app no longer packages the prebuilt `bundled-cores` module from the `lemuroid-cores` submodule; the
+  submodule stays only as the fallback source.
+- CI timeout raised, and it uploads each core's build log and where each core came from.
+- Home screen plan in `CLAUDE.md`: random host fighter (a man and a woman), fight right on the menu with tap,
+  swipe and hold controls, a fading console row, a one-second skippable kick, and a no-touch strip above the ad.

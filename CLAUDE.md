@@ -22,7 +22,10 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   in `lemuroid-app/build.gradle.kts` packaging.
 - Never add a core without checking its license file and asking the owner.
 - Cores are bundled in the app only. Never download executable code (Google Play policy).
-- Open items: build every core from a recorded source commit with NDK r28+ (fixes 16 KB RELRO alignment);
+- Every core is built from the source commit recorded in `cores/cores.lock` by `scripts/build-cores.sh` (NDK r28+,
+  for 16 KB pages). A core that fails to build falls back to the old prebuilt copy and is marked FALLBACK in
+  `BUILT_FROM.txt`: fix it before release.
+- Open items:
   Gambatte is GPL v2 only; the N64 core's Angrylion renderer license is unconfirmed.
 
 ## Ads
@@ -65,14 +68,25 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
     One setting mutes music and effects separately. All audio must be original or licensed for commercial use
     (CC0 preferred); never popular songs or sounds ripped from games or films. Record each file's source and
     license in `CHANGES-KELVPAD.md`.
-- Menu fight mode (in the first release, the owner's decision): in the same white void, the player can fight
-  a second, original fighter right on the home screen, with a health bar for each. It is a light mini fight,
-  not a full fighting game: a few moves, a simple computer opponent, rounds that reset. Players can fight as
-  long as they like and jump into a console's games whenever they want. Goal: keep people in the menu.
-  - Ad safety: the bottom banner must never sit next to or under the fight controls. Keep a clear gap and no
-    controls near the ad, so no one taps it by accident (Google AdMob bans layouts that cause accidental
-    clicks). No ads pop up during a fight.
-  - The second fighter is original too, never based on an existing game character.
+- Emulator first: the home screen is a "living menu", not a fighting game. The fighter is the app's host.
+  - Random host: each time the app opens, the game picks one of two original fighters at random (a man, the
+    draconic martial artist, and a woman with a quicker, flashier style). There is no character select screen.
+  - Consoles on the wheel are small 3D models the fighter can kick (they spin, catch fire, fly at the camera).
+    Each one hints at its era with an original shape and Kelvpad colors, never a copy of real hardware or a
+    logo, with the system name in plain text in Kelvpad's own font underneath.
+  - Speed: the kick into a game list takes about one second, and a tap skips it.
+- Menu fight (in the first release, the owner's decision): the fight happens right on the home screen, in the
+  same open white void with the console wheel. No separate fight screen, no pause menu, no quit button.
+  - A second original fighter (the one not picked as host) is the computer opponent. Health bars for both,
+    a few moves, rounds that reset. Players can fight as long as they like.
+  - Touch controls with no drawn buttons: tap to punch, swipe to kick, hold to block.
+  - During a fight, a slim row of console icons sits across the top and fades out. It fades back in after
+    about two seconds without taps. Tapping an icon ends the fight and opens that system's games.
+  - Goal: keep people in the menu, while it still looks and feels like an emulator.
+  - Ad safety: a bottom banner (or a native ad box) only, always fully visible, never covered by a fighter or
+    an effect. Above the banner is a no-touch strip where taps do nothing, so fight taps stay well away from the
+    ad (AdMob bans layouts that cause accidental clicks). No ads pop up during a fight.
+  - Both fighters are original, never based on an existing game character.
 - Godot tells the Kotlin app which system was picked; the game list and emulation stay Lemuroid's code.
 - Lock the Godot screen to landscape (orientation changes can crash the embedded engine). Keep a simple 2D
   fallback for weak phones and Reduce Motion. Only one Godot instance per process.
