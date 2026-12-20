@@ -27,6 +27,25 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Install Android NDK r28 or newer
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          NDK_PKG=$("$SDKM" --list 2>/dev/null | grep -oE 'ndk;28\.[0-9.]+' | sort -V | tail -1)
+          echo "Installing $NDK_PKG"
+          yes | "$SDKM" --install "$NDK_PKG" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${NDK_PKG#ndk;}" >> "$GITHUB_ENV"
+
+      - name: Restore built cores
+        id: cores-cache
+        uses: actions/cache@v4
+        with:
+          path: kelvpad-cores/src/main/jniLibs
+          key: kelvpad-cores-${{ hashFiles('cores/cores.lock', 'scripts/build-cores.sh') }}
+
+      - name: Build cores from source
+        if: steps.cores-cache.outputs.cache-hit != 'true'
+        run: ./scripts/build-cores.sh
+
       - name: Print release dependency tree
         run: |
           ./gradlew :lemuroid-app:dependencies --configuration freeBundleReleaseRuntimeClasspath > dependency-tree.txt
@@ -42,10 +61,12 @@ jobs:
           mkdir -p apk && unzip -q -o "$APK" 'lib/*' -d apk
           READELF=$(ls $ANDROID_HOME/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf 2>/dev/null | tail -1)
           READELF=${READELF:-readelf}
-          echo "| library | LOAD alignment |" > alignment.md
+          echo "| library | LOAD alignment | RELRO end on 16 KB |" > alignment.md
+          echo "| --- | --- | --- |" >> alignment.md
           for f in apk/lib/arm64-v8a/*.so; do
             A=$($READELF -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')
-            echo "| $(basename $f) | $A |" >> alignment.md
+            R=$($READELF -lW "$f" | awk '/GNU_RELRO/{print $3, $6}' | { read -r v m || true; if [ -n "${v:-}" ]; then [ $(( (v + m) % 16384 )) -eq 0 ] && echo yes || echo no; fi; })
+            echo "| $(basename $f) | $A | ${R:-none} |" >> alignment.md
           done
           cat alignment.md
 

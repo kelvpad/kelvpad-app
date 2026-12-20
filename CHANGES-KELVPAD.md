@@ -54,3 +54,10 @@ by section 5(a) of the GNU General Public License version 3.
 
 - Target and compile SDK raised from 35 to 36 (required by Google Play for new apps), build tools 35.0.0,
   Android Gradle Plugin 8.4.0 to 8.9.3, Gradle 8.10.2 to 8.11.1.
+
+## 2026-12-20: build cores from source
+
+- Added `cores/cores.lock` (each core's repository and exact commit), `scripts/build-cores.sh` (builds them with
+  NDK r28+) and the `kelvpad-cores` module that packages the results. First core: bsnes (SNES).
+- The CI build installs NDK r28+, builds the cores (cached until the lock file changes) and reports each
+  library's 16 KB alignment, including RELRO.

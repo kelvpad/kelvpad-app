@@ -1,0 +1,4 @@
+# Kelvpad emulator cores built from source.
+# One core per line: name | git repository | exact commit | ndk-build jni folder | built library name
+# The app ships lib<name>_libretro_android.so. Changing a commit here rebuilds that core in CI.
+bsnes | https://github.com/libretro/bsnes | 63ee22f7af8f5d1ada295c2c98fd7bf261fa62a7 | bsnes/target-libretro/jni | libretro.so
