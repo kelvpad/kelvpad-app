@@ -61,13 +61,7 @@ jobs:
           mkdir -p apk && unzip -q -o "$APK" 'lib/*' -d apk
           READELF=$(ls $ANDROID_HOME/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf 2>/dev/null | tail -1)
           READELF=${READELF:-readelf}
-          echo "| library | LOAD alignment | RELRO end on 16 KB |" > alignment.md
-          echo "| --- | --- | --- |" >> alignment.md
-          for f in apk/lib/arm64-v8a/*.so; do
-            A=$($READELF -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')
-            R=$($READELF -lW "$f" | awk '/GNU_RELRO/{print $3, $6}' | { read -r v m || true; if [ -n "${v:-}" ]; then [ $(( (v + m) % 16384 )) -eq 0 ] && echo yes || echo no; fi; })
-            echo "| $(basename $f) | $A | ${R:-none} |" >> alignment.md
-          done
+          python3 scripts/check-16kb.py "$READELF" apk/lib/arm64-v8a/*.so apk/lib/x86_64/*.so > alignment.md || echo "Some libraries fail the 16 KB rules (see table)."
           cat alignment.md
 
       - name: Upload build outputs

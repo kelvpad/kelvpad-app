@@ -61,3 +61,4 @@ by section 5(a) of the GNU General Public License version 3.
   NDK r28+) and the `kelvpad-cores` module that packages the results. First core: bsnes (SNES).
 - The CI build installs NDK r28+, builds the cores (cached until the lock file changes) and reports each
   library's 16 KB alignment, including RELRO.
+- Added `scripts/check-16kb.py`, which checks the full 16 KB rule (LOAD alignment, and RELRO aligned or filling its segment) for 64-bit libraries in CI.
