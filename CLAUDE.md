@@ -59,6 +59,12 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   - On select: a dragon fire roundhouse kick. A fiery dragon bursts from the kick, hits the console, and the
     console flies at the camera and opens into that system's game list.
   - It must look visually stunning: real 3D, particles, fire, glow, impact effects. Not flat or cartoonish.
+  - Later idea: keep one or two base moves, but change the effect per console (blue fire, lightning, and so on).
+  - Sound: background music in the void, plus effects for every action (footsteps as he walks the wheel,
+    a whoosh on the spin, a dragon roar with the fire, a heavy impact on the console, a whoosh as it flies in).
+    One setting mutes music and effects separately. All audio must be original or licensed for commercial use
+    (CC0 preferred); never popular songs or sounds ripped from games or films. Record each file's source and
+    license in `CHANGES-KELVPAD.md`.
 - Godot tells the Kotlin app which system was picked; the game list and emulation stay Lemuroid's code.
 - Lock the Godot screen to landscape (orientation changes can crash the embedded engine). Keep a simple 2D
   fallback for weak phones and Reduce Motion. Only one Godot instance per process.
