@@ -13,6 +13,16 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
 - New libraries: open source and GPL v3 compatible only (MIT, BSD, Apache 2.0, MPL 2.0, LGPL). Check the license
   file first. The one accepted exception is Google's ad SDK, kept inside `AdManager.kt` (see Ads).
 
+## What is open and what is owned (owner's decision, 2026-12-20)
+
+- Code is open: all source code (Kotlin, C/C++, build files, and Godot scripts and scene files) is GPL v3.
+- Everything else Kelvpad makes is copyrighted by Maplehaven Studio, all rights reserved: the Kelvpad name and
+  logo, the app icon, both fighters and their 3D models, textures and animations, the 3D consoles, the menu art,
+  effects art, music written for Kelvpad, the website and store art. See `ASSETS-LICENSE.md`.
+- Keep owned art in its own folders, list them in `ASSETS-LICENSE.md`, and never mix them into GPL code files.
+- Exceptions: CC0 or other outside sounds and art stay under their own licenses (we cannot claim them), and
+  Lemuroid's original images and layouts stay GPL v3.
+
 ## Emulator cores
 
 - Shipped: fceumm (NES), Gambatte (GB/GBC), mGBA (GBA), PCSX ReARMed (PS1), Stella (Atari 2600),

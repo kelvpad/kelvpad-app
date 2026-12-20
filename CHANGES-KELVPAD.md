@@ -81,3 +81,8 @@ by section 5(a) of the GNU General Public License version 3.
 - PPSSPP is built with CMake (`-DLIBRETRO=ON`), the way its own libretro CI builds it for Android.
 - LibretroDroid 0.14.0 (GPL v3, by Filippo Scognamiglio) is now built from source as the `libretrodroid-src`
   submodule with NDK r28+, replacing the JitPack binary, so its native library meets the 16 KB page rule.
+
+## 2026-12-20: code open, art owned
+
+- Added `ASSETS-LICENSE.md`: Kelvpad's original art and brand assets are owned by Maplehaven Studio (all rights
+  reserved); the code stays GPL v3. Rule added to `CLAUDE.md`.
