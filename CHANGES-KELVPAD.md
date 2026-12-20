@@ -35,3 +35,9 @@ by section 5(a) of the GNU General Public License version 3.
   be built from source in CI.
 - The microphone permission and feature are restored, because DS games can use the microphone.
   The app only asks for it when DS games are in the library.
+
+## 2026-12-20: build pipeline
+
+- Added `.github/workflows/kelvpad-build.yml`: builds the `freeBundle` debug APK and release
+  bundle, saves the release dependency tree, and checks native library alignment.
+- Removed Lemuroid's `publish.yml`, which used Lemuroid's own signing secrets.
