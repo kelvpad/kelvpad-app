@@ -111,6 +111,12 @@ enum class CoreID(
         "DosBox Pure",
         "libdosbox_pure_libretro_android.so",
     ),
+    // Kelvpad: SNES core with a license that allows commercial use (GPL v3).
+    BSNES(
+        "bsnes",
+        "bsnes",
+        "libbsnes_libretro_android.so",
+    ),
     ;
 
     companion object {

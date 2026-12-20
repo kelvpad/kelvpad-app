@@ -123,6 +123,24 @@ data class GameSystem(
                     uniqueExtensions = listOf("nes"),
                 ),
                 GameSystem(
+                    SystemID.SNES,
+                    "Nintendo - Super Nintendo Entertainment System",
+                    R.string.game_system_title_snes,
+                    R.string.game_system_abbr_snes,
+                    listOf(
+                        SystemCoreConfig(
+                            // Kelvpad: bsnes (GPL v3) replaces Snes9x, whose license forbids commercial use.
+                            CoreID.BSNES,
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.SNES),
+                                    1 to arrayListOf(ControllerConfigs.SNES),
+                                ),
+                        ),
+                    ),
+                    uniqueExtensions = listOf("smc", "sfc"),
+                ),
+                GameSystem(
                     SystemID.GB,
                     "Nintendo - Game Boy",
                     R.string.game_system_title_gb,
@@ -316,6 +334,100 @@ data class GameSystem(
                     uniqueExtensions = listOf("gba"),
                 ),
                 GameSystem(
+                    SystemID.N64,
+                    "Nintendo - Nintendo 64",
+                    R.string.game_system_title_n64,
+                    R.string.game_system_abbr_n64,
+                    listOf(
+                        SystemCoreConfig(
+                            CoreID.MUPEN64_PLUS_NEXT,
+                            exposedSettings =
+                                listOf(
+                                    ExposedSetting(
+                                        "mupen64plus-43screensize",
+                                        R.string.setting_mupen64plus_43screensize,
+                                    ),
+                                    ExposedSetting(
+                                        "mupen64plus-cpucore",
+                                        R.string.setting_mupen64plus_cpucore,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "dynamic_recompiler",
+                                                R.string.value_mupen64plus_cpucore_dynamicrecompiler,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "pure_interpreter",
+                                                R.string.value_mupen64plus_cpucore_pureinterpreter,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "cached_interpreter",
+                                                R.string.value_mupen64plus_cpucore_cachedinterpreter,
+                                            ),
+                                        ),
+                                    ),
+                                    ExposedSetting(
+                                        "mupen64plus-BilinearMode",
+                                        R.string.setting_mupen64plus_BilinearMode,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "standard",
+                                                R.string.value_mupen64plus_bilinearmode_standard,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "3point",
+                                                R.string.value_mupen64plus_bilinearmode_3point,
+                                            ),
+                                        ),
+                                    ),
+                                    ExposedSetting(
+                                        "mupen64plus-pak1",
+                                        R.string.setting_mupen64plus_pak1,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "memory",
+                                                R.string.value_mupen64plus_mupen64plus_pak1_memory,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "rumble",
+                                                R.string.value_mupen64plus_mupen64plus_pak1_rumble,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "none",
+                                                R.string.value_mupen64plus_mupen64plus_pak1_none,
+                                            ),
+                                        ),
+                                    ),
+                                    ExposedSetting(
+                                        "mupen64plus-pak2",
+                                        R.string.setting_mupen64plus_pak2,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "none",
+                                                R.string.value_mupen64plus_mupen64plus_pak2_none,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "rumble",
+                                                R.string.value_mupen64plus_mupen64plus_pak2_rumble,
+                                            ),
+                                        ),
+                                    ),
+                                ),
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("mupen64plus-43screensize", "320x240"),
+                                    CoreVariable("mupen64plus-FrameDuping", "True"),
+                                ),
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.N64),
+                                ),
+                            rumbleSupported = true,
+                            skipDuplicateFrames = false,
+                        ),
+                    ),
+                    uniqueExtensions = listOf("n64", "z64"),
+                ),
+                GameSystem(
                     SystemID.PSX,
                     "Sony - PlayStation",
                     R.string.game_system_title_psx,
@@ -378,6 +490,172 @@ data class GameSystem(
                             scanByPathAndSupportedExtensions = true,
                         ),
                     hasMultiDiskSupport = true,
+                ),
+                GameSystem(
+                    SystemID.PSP,
+                    "Sony - PlayStation Portable",
+                    R.string.game_system_title_psp,
+                    R.string.game_system_abbr_psp,
+                    listOf(
+                        SystemCoreConfig(
+                            CoreID.PPSSPP,
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("ppsspp_frame_duplication", "enabled"),
+                                ),
+                            exposedSettings =
+                                listOf(
+                                    ExposedSetting(
+                                        "ppsspp_auto_frameskip",
+                                        R.string.setting_ppsspp_auto_frameskip,
+                                    ),
+                                    ExposedSetting(
+                                        "ppsspp_frameskip",
+                                        R.string.setting_mgba_frameskip,
+                                    ),
+                                ),
+                            exposedAdvancedSettings =
+                                listOf(
+                                    ExposedSetting(
+                                        "ppsspp_cpu_core",
+                                        R.string.setting_ppsspp_cpu_core,
+                                        arrayListOf(
+                                            ExposedSetting.Value("JIT", R.string.value_ppsspp_cpu_core_jit),
+                                            ExposedSetting.Value(
+                                                "IR JIT",
+                                                R.string.value_ppsspp_cpu_core_irjit,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "Interpreter",
+                                                R.string.value_ppsspp_cpu_core_interpreter,
+                                            ),
+                                        ),
+                                    ),
+                                    ExposedSetting(
+                                        "ppsspp_internal_resolution",
+                                        R.string.setting_ppsspp_internal_resolution,
+                                    ),
+                                    ExposedSetting(
+                                        "ppsspp_texture_scaling_level",
+                                        R.string.setting_ppsspp_texture_scaling_level,
+                                    ),
+                                ),
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.PSP),
+                                ),
+                            supportsLibretroVFS = true,
+                        ),
+                    ),
+                    uniqueExtensions = listOf(),
+                    supportedExtensions = listOf("iso", "cso", "pbp"),
+                    scanOptions =
+                        ScanOptions(
+                            scanByFilename = false,
+                            scanByUniqueExtension = false,
+                            scanByPathAndSupportedExtensions = true,
+                        ),
+                ),
+                GameSystem(
+                    SystemID.NDS,
+                    "Nintendo - Nintendo DS",
+                    R.string.game_system_title_nds,
+                    R.string.game_system_abbr_nds,
+                    listOf(
+                        SystemCoreConfig(
+                            CoreID.DESMUME,
+                            exposedSettings =
+                                listOf(
+                                    ExposedSetting(
+                                        "desmume_screens_layout",
+                                        R.string.setting_desmume_screens_layout,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "top/bottom",
+                                                R.string.value_desmume_screens_layout_topbottom,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "left/right",
+                                                R.string.value_desmume_screens_layout_leftright,
+                                            ),
+                                        ),
+                                    ),
+                                    ExposedSetting(
+                                        "desmume_frameskip",
+                                        R.string.setting_desmume_frameskip,
+                                    ),
+                                ),
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("desmume_pointer_type", "touch"),
+                                    CoreVariable("desmume_frameskip", "1"),
+                                ),
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.DESMUME),
+                                ),
+                            skipDuplicateFrames = false,
+                        ),
+                        SystemCoreConfig(
+                            CoreID.MELONDS,
+                            exposedSettings =
+                                listOf(
+                                    ExposedSetting(
+                                        "melonds_screen_layout1",
+                                        R.string.setting_melonds_screen_layout,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "top-bottom",
+                                                R.string.value_melonds_screen_layout_topbottom,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "left-right",
+                                                R.string.value_melonds_screen_layout_leftright,
+                                            ),
+                                        ),
+                                    ),
+                                    ExposedSetting(
+                                        "melonds_mic_input",
+                                        R.string.setting_melonds_mic_input,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "microphone",
+                                                R.string.value_melonds_mic_input_microphone,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "blow",
+                                                R.string.value_melonds_mic_input_blow,
+                                            ),
+                                        ),
+                                    ),
+                                ),
+                            exposedAdvancedSettings =
+                                listOf(
+                                    ExposedSetting(
+                                        "melonds_threaded_renderer",
+                                        R.string.setting_melonds_threaded_renderer,
+                                    ),
+                                    ExposedSetting(
+                                        "melonds_jit_enable",
+                                        R.string.setting_melonds_jit_enable,
+                                    ),
+                                ),
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("melonds_number_of_screen_layouts", "1"),
+                                    CoreVariable("melonds_touch_mode", "Touch"),
+                                    CoreVariable("melonds_threaded_renderer", "enabled"),
+                                ),
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.MELONDS),
+                                ),
+                            statesVersion = 2,
+                            supportsMicrophone = true,
+                        ),
+                    ),
+                    uniqueExtensions = listOf("nds"),
+                    hasTouchScreen = true,
                 ),
                 GameSystem(
                     SystemID.ATARI7800,

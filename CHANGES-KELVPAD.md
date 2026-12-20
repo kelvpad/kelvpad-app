@@ -25,3 +25,13 @@ by section 5(a) of the GNU General Public License version 3.
 - `CoreUpdaterImpl.kt` (free flavor) no longer downloads cores from GitHub; a missing core is an error.
 - `GameLoader.kt` loads cores only from the app's native library folder, never from app storage.
 - Removed the `RECORD_AUDIO` permission and microphone feature, which only the DS core used.
+
+## 2026-12-20: add SNES, N64, DS and PSP back
+
+- N64 (Mupen64Plus-Next), PSP (PPSSPP) and Nintendo DS (melonDS, DeSmuME) are included again,
+  with their systems in `GameSystem.kt` and the DS BIOS entries in `BiosManager.kt`.
+- SNES returns on a new core, bsnes (GPL v3), added as `CoreID.BSNES`. Snes9x stays excluded
+  because its license forbids commercial use. The bsnes core file is not bundled yet; it will
+  be built from source in CI.
+- The microphone permission and feature are restored, because DS games can use the microphone.
+  The app only asks for it when DS games are in the library.
