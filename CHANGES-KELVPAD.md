@@ -49,3 +49,8 @@ by section 5(a) of the GNU General Public License version 3.
 - Home screen vision: consoles form a wheel circling the fighter, who walks as it turns.
 - Home screen vision: music, sound effects and the per-console effect idea added to `CLAUDE.md`.
 - Home screen plan: menu fight mode with two fighters and health bars, with ad-safety rules, added to `CLAUDE.md`.
+
+## 2026-12-20: Android 16 target
+
+- Target and compile SDK raised from 35 to 36 (required by Google Play for new apps), build tools 35.0.0,
+  Android Gradle Plugin 8.4.0 to 8.9.3, Gradle 8.10.2 to 8.11.1.
