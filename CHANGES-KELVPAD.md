@@ -48,3 +48,4 @@ by section 5(a) of the GNU General Public License version 3.
 - Added the draft home screen vision (white void, dragon fire kick) to `CLAUDE.md`.
 - Home screen vision: consoles form a wheel circling the fighter, who walks as it turns.
 - Home screen vision: music, sound effects and the per-console effect idea added to `CLAUDE.md`.
+- Home screen plan: menu fight mode with two fighters and health bars, with ad-safety rules, added to `CLAUDE.md`.

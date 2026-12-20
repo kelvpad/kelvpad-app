@@ -65,6 +65,14 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
     One setting mutes music and effects separately. All audio must be original or licensed for commercial use
     (CC0 preferred); never popular songs or sounds ripped from games or films. Record each file's source and
     license in `CHANGES-KELVPAD.md`.
+- Menu fight mode (in the first release, the owner's decision): in the same white void, the player can fight
+  a second, original fighter right on the home screen, with a health bar for each. It is a light mini fight,
+  not a full fighting game: a few moves, a simple computer opponent, rounds that reset. Players can fight as
+  long as they like and jump into a console's games whenever they want. Goal: keep people in the menu.
+  - Ad safety: the bottom banner must never sit next to or under the fight controls. Keep a clear gap and no
+    controls near the ad, so no one taps it by accident (Google AdMob bans layouts that cause accidental
+    clicks). No ads pop up during a fight.
+  - The second fighter is original too, never based on an existing game character.
 - Godot tells the Kotlin app which system was picked; the game list and emulation stay Lemuroid's code.
 - Lock the Godot screen to landscape (orientation changes can crash the embedded engine). Keep a simple 2D
   fallback for weak phones and Reduce Motion. Only one Godot instance per process.
