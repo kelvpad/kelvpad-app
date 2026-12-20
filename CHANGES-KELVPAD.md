@@ -46,3 +46,4 @@ by section 5(a) of the GNU General Public License version 3.
 
 - Added `CLAUDE.md` with the project rules for AI coding assistants.
 - Added the draft home screen vision (white void, dragon fire kick) to `CLAUDE.md`.
+- Home screen vision: consoles form a wheel circling the fighter, who walks as it turns.

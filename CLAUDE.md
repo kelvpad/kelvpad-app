@@ -52,8 +52,10 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   - Setting: an endless white void, no walls, no horizon line, soft even light, like the empty white
     loading room in The Matrix (mood reference only, no assets from the film). A faint navy glow may tie it
     to the Kelvpad brand; to be tested.
-  - The fighter stands in the void with the consoles floating around him, both clearly visible.
-  - Scrolling moves the consoles and the fighter moves with the scroll.
+  - The fighter stands in the void at the center of a wheel of floating consoles that circles around him,
+    both clearly visible.
+  - Scrolling turns the wheel, and the fighter walks with it, interacting with the wheel rather than standing
+    in the background.
   - On select: a dragon fire roundhouse kick. A fiery dragon bursts from the kick, hits the console, and the
     console flies at the camera and opens into that system's game list.
   - It must look visually stunning: real 3D, particles, fire, glow, impact effects. Not flat or cartoonish.
