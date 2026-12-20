@@ -88,3 +88,5 @@ by section 5(a) of the GNU General Public License version 3.
   reserved); the code stays GPL v3. Rule added to `CLAUDE.md`.
 - `build-cores.sh` runs ndk-build once per ABI (fixes melonDS's 32-bit build picking up 64-bit JIT settings).
 - LibretroDroid is compiled with `-include functional` (a missing include that newer NDKs no longer forgive).
+- Home screen plan: second fighter is a water fighter with a koi crest; fighters have no names; the wheel starts on
+  the last console played.

@@ -79,8 +79,14 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
     (CC0 preferred); never popular songs or sounds ripped from games or films. Record each file's source and
     license in `CHANGES-KELVPAD.md`.
 - Emulator first: the home screen is a "living menu", not a fighting game. The fighter is the app's host.
-  - Random host: each time the app opens, the game picks one of two original fighters at random (a man, the
-    draconic martial artist, and a woman with a quicker, flashier style). There is no character select screen.
+  - Random host: each time the app opens, the game picks one of two original fighters at random. There is no
+    character select screen. The fighters have no names and no story.
+    - Him: fire. The draconic martial artist (navy gi, dragon crest, scale shoulder armor, red sash); heavy hits.
+    - Her: water, his opposite. Quick and flowing, white and silver outfit, a koi crest (the koi that climbs a
+      waterfall and becomes a dragon). Stylized glowing water ribbons swirl around her like a fish tail, with
+      splashes on hits; not realistic water, so it runs well on phones.
+  - Quick way back to games: the wheel starts on the console played last, with that game glowing on top. One tap
+    goes back in. No "continue" button and no win streak counter (keep it a menu, not a game).
   - Consoles on the wheel are small 3D models the fighter can kick (they spin, catch fire, fly at the camera).
     Each one hints at its era with an original shape and Kelvpad colors, never a copy of real hardware or a
     logo, with the system name in plain text in Kelvpad's own font underneath.
