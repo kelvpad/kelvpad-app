@@ -1,9 +1,10 @@
 # Kelvpad living home screen: an open white void with the consoles on glowing pedestals in the back.
 # Copyright (C) 2026 Maplehaven Studio. GPL v3 (see COPYING).
 #
-# Tap a console: the fighter runs up to it and kicks it; a fire dragon hits it, it flies past him at the camera,
-# and the app opens that console's games. Tap or drag on the floor to run around the space. A tap while he runs
-# or kicks skips straight to the games. On a computer: arrow keys pick a console, Enter goes.
+# Tap a console: the fighter runs up to it, the console lifts off its pedestal and flies into the screen,
+# and the app opens that console's games. (The kick was taken out on 2026-12-22, owner's call.)
+# Tap or drag on the floor to run around the space. A tap while he runs skips straight to the games.
+# On a computer: arrow keys pick a console, Enter goes.
 extends Node3D
 
 signal system_selected(system_key: String)
@@ -30,7 +31,6 @@ const PICK_RADIUS_PX := 120.0
 
 var camera: Camera3D
 var fighter: KelvpadStandInFighter
-var fx: KelvpadFireFx
 var consoles: Array[KelvpadConsoleModel] = []
 var pedestals: Array[Vector3] = []
 var _pedestal_rings: Array[StandardMaterial3D] = []
@@ -45,7 +45,7 @@ var _zoom := 0.0
 var _zoom_console := -1
 var _move_target := Vector3.ZERO
 var _moving := false
-var _goal_console := -1        # console the fighter is running to (kicks on arrival)
+var _goal_console := -1        # console the fighter is running to (opens it on arrival)
 var _keyboard_pick := -1
 var _last_played := -1
 var _pressed := false
@@ -65,10 +65,6 @@ func _ready() -> void:
 	fighter.position = FIGHTER_START
 	add_child(fighter)
 	fighter.turn_to(0.0)  # face the camera
-	fighter.kick_impact.connect(_on_kick_impact)
-	fx = KelvpadFireFx.new()
-	add_child(fx)
-	fx.dragon_hit.connect(_on_dragon_hit)
 	_build_overlay()
 	var last := KelvpadBridge.last_system()
 	for i in consoles.size():
@@ -204,8 +200,8 @@ func console_rest_position(i: int) -> Vector3:
 	return pedestals[i] + Vector3(0, PEDESTAL_HEIGHT + 0.3 + sin(_time * 1.3 + i * 1.7) * 0.06, 0)
 
 
-## The spot in front of a pedestal where the fighter stands to kick it.
-func kick_spot(i: int) -> Vector3:
+## The spot in front of a pedestal where the fighter stops in front of it.
+func stand_spot(i: int) -> Vector3:
 	var toward_middle := ARC_CENTER - pedestals[i]
 	toward_middle.y = 0
 	toward_middle = toward_middle.normalized()
@@ -228,12 +224,12 @@ func run_to(p: Vector3) -> void:
 	_moving = true
 
 
-## Run up to a console and kick it.
+## Run up to a console and open it.
 func go_to_console(i: int) -> void:
 	if _launching:
 		return
 	_goal_console = i
-	_move_target = kick_spot(i)
+	_move_target = stand_spot(i)
 	_moving = true
 
 
@@ -255,7 +251,7 @@ func _update_fighter(delta: float) -> void:
 		_moving = false
 		fighter.set_walk(0.0)
 		if _goal_console >= 0:
-			_start_kick(_goal_console)
+			_start_open(_goal_console)
 		else:
 			fighter.turn_to(0.0)
 		return
@@ -269,7 +265,7 @@ func _update_consoles() -> void:
 	var near := -1
 	var near_d := 2.2
 	for i in consoles.size():
-		var d := fighter.position.distance_to(kick_spot(i))
+		var d := fighter.position.distance_to(stand_spot(i))
 		if d < near_d:
 			near_d = d
 			near = i
@@ -308,13 +304,13 @@ func _update_camera(delta: float) -> void:
 	if target < 0:
 		var best := ZOOM_START
 		for i in consoles.size():
-			var d := fighter.position.distance_to(kick_spot(i))
+			var d := fighter.position.distance_to(stand_spot(i))
 			if d < best:
 				best = d
 				target = i
 	var want := 0.0
 	if target >= 0:
-		var d := fighter.position.distance_to(kick_spot(target))
+		var d := fighter.position.distance_to(stand_spot(target))
 		want = clampf((ZOOM_START - d) / (ZOOM_START - ZOOM_FULL), 0.0, 1.0)
 		want = want * want * (3.0 - 2.0 * want)
 		_zoom_console = target
@@ -323,11 +319,11 @@ func _update_camera(delta: float) -> void:
 	var look := wide_look
 	if _zoom_console >= 0 and _zoom > 0.001:
 		var console_pos := pedestals[_zoom_console] + Vector3(0, PEDESTAL_HEIGHT + 0.5, 0)
-		var dir := console_pos - kick_spot(_zoom_console)
+		var dir := console_pos - stand_spot(_zoom_console)
 		dir.y = 0
 		dir = dir.normalized()
 		var side := dir.cross(Vector3.UP).normalized()
-		var spot := kick_spot(_zoom_console).lerp(fighter.position, 0.5)
+		var spot := stand_spot(_zoom_console).lerp(fighter.position, 0.5)
 		var close_pos := spot - dir * SHOULDER_BACK + Vector3.UP * SHOULDER_UP - side * SHOULDER_SIDE
 		pos = wide_pos.lerp(close_pos, _zoom)
 		look = wide_look.lerp(console_pos - side * 0.5, _zoom)
@@ -412,33 +408,26 @@ func _unhandled_input(event: InputEvent) -> void:
 					go_to_console(_keyboard_pick)
 
 
-func _start_kick(i: int) -> void:
+func _start_open(i: int) -> void:
 	_launching = true
 	_launch_console = consoles[i]
 	_launch_key = String(_launch_console.system["key"])
 	var to := pedestals[i] - fighter.position
 	fighter.turn_to(atan2(to.x, to.z))
-	fighter.play_kick()
-
-
-func _on_kick_impact() -> void:
-	if not _launching or _launch_console == null:
-		return
-	fx.dragon_strike(fighter.foot_position(), _launch_console.global_position + Vector3(0, 0.2, 0))
-
-
-func _on_dragon_hit() -> void:
-	if not _launching or _launch_console == null:
-		return
-	_shake = 1.0
 	var c := _launch_console
-	var tw := create_tween().set_parallel(true)
-	var target := camera.global_position - camera.global_transform.basis.z * 1.8
-	tw.tween_property(c, "position", target, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(c, "rotation", c.rotation + Vector3(TAU * 1.5, TAU, 0.4), 0.38)
-	tw.tween_property(c, "scale", Vector3.ONE * 1.6, 0.38)
-	tw.tween_property(flash, "color:a", 1.0, 0.16).set_delay(0.24)
-	tw.chain().tween_callback(_finish_launch)
+	c.set_highlight(1.0)
+	var lift := c.position + Vector3(0, 0.6, 0)
+	var to_cam := camera.global_position - lift
+	var target := camera.global_position - camera.global_transform.basis.z * 1.6
+	var tw := create_tween()
+	# lift off the pedestal and turn to face the player
+	tw.tween_property(c, "position", lift, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(c, "rotation", Vector3(0, atan2(to_cam.x, to_cam.z), 0), 0.25)
+	# then fly into the screen
+	tw.tween_property(c, "position", target, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(c, "scale", Vector3.ONE * 1.8, 0.32)
+	tw.parallel().tween_property(flash, "color:a", 1.0, 0.14).set_delay(0.2)
+	tw.tween_callback(_finish_launch)
 
 
 func _finish_launch() -> void:

@@ -109,3 +109,5 @@ by section 5(a) of the GNU General Public License version 3.
   Paired systems share one console (GB/GBC, NGP/NGPC, WS/WSC), and every console has its own stand-in shape.
 - Home screen: consoles spread further apart, each with its own colors, and bigger names. The camera now moves in
   over the fighter's shoulder as he walks up to a console and pulls back wide when he walks away.
+- Home screen: the kick and the fire dragon effect are taken out (owner's call). Reaching a console now lifts it off
+  its pedestal and flies it into the screen before its games open. Removed `fire_fx.gd` and `flame_ribbon.gd`.

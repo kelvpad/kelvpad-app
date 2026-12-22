@@ -59,8 +59,9 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
 
 - A 3D home screen built in Godot 4 (MIT), embedded with the Godot Android library (`GodotFragment`).
 - Original stylized 3D consoles on pedestals. An original draconic martial artist (navy gi, dragon crest, scale
-  shoulder armor, red sash) idles in a breathing stance, runs to the console you pick, and does a special kick
-  that sends it flying at the camera, opening that system's game list. Code: `kelvpad-home/` (Godot 4.8).
+  shoulder armor, red sash) idles in a breathing stance and runs to the console you pick; the console lifts off
+  its pedestal and flies into the screen, opening that system's game list. The kick was taken out on 2026-12-22
+  (owner's call: it felt boring); the home screen direction is being rethought. Code: `kelvpad-home/` (Godot 4.8).
 - Vision (draft, still evolving; the owner will try different looks):
   - Setting: an endless white void, no walls, no horizon line, soft even light, like the empty white
     loading room in The Matrix (mood reference only, no assets from the film). A faint navy glow may tie it
@@ -68,17 +69,15 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   - Layout (owner's choice, 2026-12-22, replaces the wheel): the consoles stand on glowing navy pedestals in an
     arc at the back of the void, like a small open space. One console per system the app plays (14), each with
     its own shape: Game Boy and Game Boy Color, the two Neo Geo Pockets and the two WonderSwans share one each.
-  - Tap a console and the fighter runs up to it and kicks it. Tap or drag on the floor to run around. The open
+  - Tap a console and the fighter runs up to it and the console opens. Tap or drag on the floor to run around. The open
     floor in front is where the menu fight happens. A tap while he runs or kicks skips straight to the games.
   - Camera: wide and high in the open space (room to fight). As he walks up to a console it moves in over his
     shoulder, so the console and its name fill the screen; walking away widens it again. Over the shoulder, not
-    first person, so the fighter and his kick stay in view (owner to confirm).
-  - On select: a dragon fire roundhouse kick. A fiery dragon bursts from the kick, hits the console, and the
-    console flies at the camera and opens into that system's game list.
+    first person, so the fighter stays in view (owner to confirm).
   - It must look visually stunning: real 3D, particles, fire, glow, impact effects. Not flat or cartoonish.
   - Later idea: keep one or two base moves, but change the effect per console (blue fire, lightning, and so on).
   - Sound: background music in the void, plus effects for every action (footsteps as he runs,
-    a whoosh on the spin, a dragon roar with the fire, a heavy impact on the console, a whoosh as it flies in).
+    a whoosh as the console lifts and flies in).
     One setting mutes music and effects separately. All audio must be original or licensed for commercial use
     (CC0 preferred); never popular songs or sounds ripped from games or films. Record each file's source and
     license in `CHANGES-KELVPAD.md`.
@@ -90,11 +89,11 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
       waterfall and becomes a dragon). Stylized glowing water ribbons swirl around her like a fish tail, with
       splashes on hits; not realistic water, so it runs well on phones.
   - Quick way back to games: the console played last pulses gently on its pedestal. One tap goes back in. No "continue" button and no win streak counter (keep it a menu, not a game).
-  - Consoles are small 3D models the fighter can kick (they spin, catch fire, fly at the camera).
+  - Consoles are small 3D models that lift off their pedestals and fly into the screen when opened.
     Each one hints at its era with an original shape and its own colors (light grey, charcoal, purple and so
     on), with Kelvpad's ice-blue glow trim on all of them. Never a copy of real hardware or a logo. The system
     name is plain text in Kelvpad's own font underneath.
-  - Speed: the kick into a game list takes about one second, and a tap skips it.
+  - Speed: opening a console takes well under a second, and a tap skips it.
 - Menu fight (in the first release, the owner's decision): the fight happens right on the home screen, in the
   same open white void, on the open floor in front of the pedestals. No separate fight screen, no pause menu, no quit button.
   - A second original fighter (the one not picked as host) is the computer opponent. Health bars for both,

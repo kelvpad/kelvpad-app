@@ -32,7 +32,7 @@ func _process(_delta: float) -> bool:
 	t += 1.0 / 30.0
 	if t > 1.0 and not done.has("run"):
 		done["run"] = true
-		home.run_to(home.kick_spot(5) + Vector3(0, 0, 0.6))  # like dragging him up close to the Game Boy
+		home.run_to(home.stand_spot(5) + Vector3(0, 0, 0.6))  # like dragging him up close to the Game Boy
 	if t > 2.6 and not done.has("pick"):
 		done["pick"] = true
 		home.go_to_console(3)  # like tapping the PS1 console
