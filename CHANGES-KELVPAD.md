@@ -117,3 +117,8 @@ by section 5(a) of the GNU General Public License version 3.
   (Standard), CC0 1.0, copied from the CC0 mirror github.com/J-Ponzo/gltf-universal-animation-library into
   `kelvpad-home/third_party/quaternius-ual/` with its license. The capsule stand-in script is removed.
 - Home screen: the console no longer flies at the screen (owner's call); it pops on its pedestal and the screen fades.
+- New main home screen layout "list" (owner's direction): `list_menu.tscn` with `wheel_list.gd` (scrolling wheel
+  of console names), `ink_background.gd` (painted background drawn in code) and `list_menu.gd`. The pedestal
+  layout is renamed `pedestals.tscn` and kept as a backup. CI now tests both layouts.
+- Added fonts Anton and Oswald (SIL Open Font License 1.1) from github.com/google/fonts, with their licenses, in
+  `kelvpad-home/third_party/fonts/`.

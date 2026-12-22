@@ -18,7 +18,8 @@ without written permission. A fork of Kelvpad must use its own name, icon and ar
 Not covered (these keep their own licenses):
 
 - sounds and art from outside sources such as CC0 packs, listed with their source in `CHANGES-KELVPAD.md`
-  (for example the placeholder mannequin in `kelvpad-home/third_party/quaternius-ual/`, CC0 by Quaternius)
+  (for example the placeholder mannequin in `kelvpad-home/third_party/quaternius-ual/`, CC0 by Quaternius, and the
+  Anton and Oswald fonts in `kelvpad-home/third_party/fonts/`, SIL Open Font License 1.1)
 - images and layouts that came from Lemuroid, which stay under GPL v3
 - the emulator cores and libraries, under their own licenses
 

@@ -17,7 +17,7 @@ func _initialize() -> void:
 	if args.size() > 0:
 		out = args[0]
 	film = args.size() > 1 and args[1] == "film"
-	home = load("res://main.tscn").instantiate()
+	home = load("res://pedestals.tscn").instantiate()
 	root.add_child(home)
 
 func _save(file_name: String) -> void:

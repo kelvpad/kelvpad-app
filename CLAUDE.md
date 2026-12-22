@@ -62,6 +62,14 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   shoulder armor, red sash, silver streak in his hair; concept art approved 2026-12-22) hangs out in the space;
   the console you tap lights up with a quick pop and the screen fades, opening that system's game list. The kick was taken out on 2026-12-22
   (owner's call: it felt boring); the home screen direction is being rethought. Code: `kelvpad-home/` (Godot 4.8).
+- Current main layout (owner's direction, 2026-12-22): "list" (`kelvpad-home/list_menu.tscn`). A vertical
+  scrolling wheel of console names on the left in big slanted type (the selected one large and white on a red
+  brush stroke, the rest smaller and fading), the host standing big in frame on the right (animated; fighting
+  later), the selected console's 3D model floating beside him, all on the white void with navy ink strokes and a
+  red slash. Swipe up/down to scroll, tap the selected name to open it. Inspired by the feel of big console-game
+  menus (the owner showed a stylish RPG command menu and a fighting-game main menu as mood references), but
+  Kelvpad's own layout, colors and open-licensed fonts (Anton, Oswald: SIL OFL, in `third_party/fonts/`); never
+  copy another game's art, fonts or layout exactly. The pedestal layout (`pedestals.tscn`) is kept as a backup.
 - Vision (draft, still evolving; the owner will try different looks):
   - Setting: an endless white void, no walls, no horizon line, soft even light, like the empty white
     loading room in The Matrix (mood reference only, no assets from the film). A faint navy glow may tie it

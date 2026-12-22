@@ -17,13 +17,15 @@ jobs:
         run: |
           curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           unzip -q godot.zip
-      - name: Import and run the home screen (turn the wheel, kick a console)
+      - name: Import and run both home screen layouts (pick and open a console)
         run: |
           ./Godot_v4.8-stable_linux.x86_64 --headless --path kelvpad-home --import > import.log 2>&1 || true
           ./Godot_v4.8-stable_linux.x86_64 --headless --path kelvpad-home --fixed-fps 30 -s res://tools/shots.gd > run.log 2>&1 || true
-          cat import.log run.log
-          if grep -q "SCRIPT ERROR" import.log run.log; then echo "Script errors found"; exit 1; fi
-          grep -q "open system: psx" run.log || { echo "The kick did not open a system"; exit 1; }
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path kelvpad-home --fixed-fps 30 -s res://tools/list_shots.gd > list.log 2>&1 || true
+          cat import.log run.log list.log
+          if grep -q "SCRIPT ERROR" import.log run.log list.log; then echo "Script errors found"; exit 1; fi
+          grep -q "open system: psx" run.log || { echo "The pedestal layout did not open a system"; exit 1; }
+          grep -q "open system: psx" list.log || { echo "The list layout did not open a system"; exit 1; }
 
   build:
     name: Build Kelvpad (freeBundle)
