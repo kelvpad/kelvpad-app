@@ -94,3 +94,13 @@ by section 5(a) of the GNU General Public License version 3.
 ## 2026-12-21: plan wording
 
 - `CLAUDE.md`: cores list now says all 15 cores are built from source.
+
+## 2026-12-22: first version of the 3D home screen (Godot 4.8)
+
+- New `kelvpad-home/` Godot 4.8 project (code, GPL v3): white void, a wheel of 17 consoles that turns with a
+  swipe (the fighter walks with it), and a tap that triggers the kick: a fire dragon hits the console and it flies
+  at the camera, then the app is told which system to open (`KelvpadBridge`, Kotlin side still to be written).
+- Everything is placeholder art made in code: a stand-in mannequin and simple original console shapes. The real
+  fighter and consoles (Blender, Mixamo) will replace them. No outside assets are used.
+- CI: a new job imports the Godot project and runs the turn-and-kick test, failing on any script error.
+- Not yet: embedding in the Android app, the menu fight, the water fighter, sound, the 2D fallback.
