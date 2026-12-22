@@ -60,7 +60,7 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
 - A 3D home screen built in Godot 4 (MIT), embedded with the Godot Android library (`GodotFragment`).
 - Original stylized 3D consoles on pedestals. An original draconic martial artist (navy gi, dragon crest, scale
   shoulder armor, red sash, silver streak in his hair; concept art approved 2026-12-22) hangs out in the space;
-  the console you tap lifts off its pedestal and flies into the screen, opening that system's game list. The kick was taken out on 2026-12-22
+  the console you tap lights up with a quick pop and the screen fades, opening that system's game list. The kick was taken out on 2026-12-22
   (owner's call: it felt boring); the home screen direction is being rethought. Code: `kelvpad-home/` (Godot 4.8).
 - Vision (draft, still evolving; the owner will try different looks):
   - Setting: an endless white void, no walls, no horizon line, soft even light, like the empty white
@@ -69,8 +69,8 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   - Layout (owner's choice, 2026-12-22, replaces the wheel): the consoles stand on glowing navy pedestals in an
     arc at the back of the void, like a small open space. One console per system the app plays (14), each with
     its own shape: Game Boy and Game Boy Color, the two Neo Geo Pockets and the two WonderSwans share one each.
-  - Tapping a console opens it right away (owner's call, 2026-12-22): it lifts off its pedestal and flies into
-    the screen in about half a second. The fighter never slows that down; he is optional fun on top: tap or drag
+  - Tapping a console opens it right away (owner's call, 2026-12-22): it lights up with a quick pop on its
+    pedestal and the screen fades, in about a quarter of a second. It does not fly at the screen (owner's call). The fighter never slows that down; he is optional fun on top: tap or drag
     on the floor and he runs there, tap him and he throws a jab-cross. The open floor in front is where the menu
     fight happens.
   - Placeholder fighter until the real one exists: Quaternius's CC0 mannequin with its animations
@@ -82,7 +82,7 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   - It must look visually stunning: real 3D, particles, fire, glow, impact effects. Not flat or cartoonish.
   - Later idea: keep one or two base moves, but change the effect per console (blue fire, lightning, and so on).
   - Sound: background music in the void, plus effects for every action (footsteps as he runs,
-    a whoosh as the console lifts and flies in).
+    a soft pop as a console opens).
     One setting mutes music and effects separately. All audio must be original or licensed for commercial use
     (CC0 preferred); never popular songs or sounds ripped from games or films. Record each file's source and
     license in `CHANGES-KELVPAD.md`.
@@ -94,7 +94,7 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
       waterfall and becomes a dragon). Stylized glowing water ribbons swirl around her like a fish tail, with
       splashes on hits; not realistic water, so it runs well on phones.
   - Quick way back to games: the console played last pulses gently on its pedestal. One tap goes back in. No "continue" button and no win streak counter (keep it a menu, not a game).
-  - Consoles are small 3D models that lift off their pedestals and fly into the screen when opened.
+  - Consoles are small 3D models on pedestals that light up and pop when opened.
     Each one hints at its era with an original shape and its own colors (light grey, charcoal, purple and so
     on), with Kelvpad's ice-blue glow trim on all of them. Never a copy of real hardware or a logo. The system
     name is plain text in Kelvpad's own font underneath.

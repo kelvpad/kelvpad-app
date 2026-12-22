@@ -1,7 +1,7 @@
 # Kelvpad living home screen: an open white void with the consoles on glowing pedestals in the back.
 # Copyright (C) 2026 Maplehaven Studio. GPL v3 (see COPYING).
 #
-# Tap a console: it opens right away (it lifts off its pedestal and flies into the screen, then the app opens
+# Tap a console: it opens right away (it lights up with a quick pop and the screen fades, then the app opens
 # its games). The fighter is optional fun: tap or drag on the floor and he runs there, tap him and he throws a
 # jab-cross; walking him up to a console moves the camera in over his shoulder. (Owner's calls, 2026-12-22:
 # no kick, and opening a console never waits for the fighter.)
@@ -433,19 +433,15 @@ func _start_open(i: int) -> void:
 	_launch_key = String(_launch_console.system["key"])
 	var to := pedestals[i] - fighter.position
 	fighter.turn_to(atan2(to.x, to.z))
+	# the console stays on its pedestal: it lights up with a quick pop, then the screen fades out
+	# (owner's call, 2026-12-22: no flying at the screen)
 	var c := _launch_console
 	c.set_highlight(1.0)
-	var lift := c.position + Vector3(0, 0.6, 0)
-	var to_cam := camera.global_position - lift
-	var target := camera.global_position - camera.global_transform.basis.z * 1.6
+	var base_scale := c.scale
 	var tw := create_tween()
-	# lift off the pedestal and turn to face the player
-	tw.tween_property(c, "position", lift, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(c, "rotation", Vector3(0, atan2(to_cam.x, to_cam.z), 0), 0.25)
-	# then fly into the screen
-	tw.tween_property(c, "position", target, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(c, "scale", Vector3.ONE * 1.8, 0.32)
-	tw.parallel().tween_property(flash, "color:a", 1.0, 0.14).set_delay(0.2)
+	tw.tween_property(c, "scale", base_scale * 1.15, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "scale", base_scale, 0.12)
+	tw.parallel().tween_property(flash, "color:a", 1.0, 0.22)
 	tw.tween_callback(_finish_launch)
 
 
