@@ -74,7 +74,7 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
     console flies at the camera and opens into that system's game list.
   - It must look visually stunning: real 3D, particles, fire, glow, impact effects. Not flat or cartoonish.
   - Later idea: keep one or two base moves, but change the effect per console (blue fire, lightning, and so on).
-  - Sound: background music in the void, plus effects for every action (footsteps as he walks the wheel,
+  - Sound: background music in the void, plus effects for every action (footsteps as he runs,
     a whoosh on the spin, a dragon roar with the fire, a heavy impact on the console, a whoosh as it flies in).
     One setting mutes music and effects separately. All audio must be original or licensed for commercial use
     (CC0 preferred); never popular songs or sounds ripped from games or films. Record each file's source and
@@ -92,7 +92,7 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
     logo, with the system name in plain text in Kelvpad's own font underneath.
   - Speed: the kick into a game list takes about one second, and a tap skips it.
 - Menu fight (in the first release, the owner's decision): the fight happens right on the home screen, in the
-  same open white void with the console wheel. No separate fight screen, no pause menu, no quit button.
+  same open white void, on the open floor in front of the pedestals. No separate fight screen, no pause menu, no quit button.
   - A second original fighter (the one not picked as host) is the computer opponent. Health bars for both,
     a few moves, rounds that reset. Players can fight as long as they like.
   - Touch controls with no drawn buttons: tap to punch, swipe to kick, hold to block.
