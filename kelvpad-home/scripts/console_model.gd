@@ -27,10 +27,10 @@ static func make(sys: Dictionary) -> KelvpadConsoleModel:
 func _body_mat(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.metallic = 0.55
-	mat.roughness = 0.28
+	mat.metallic = 0.05
+	mat.roughness = 0.42
 	mat.clearcoat_enabled = true
-	mat.clearcoat = 0.6
+	mat.clearcoat = 0.35
 	return mat
 
 
@@ -71,10 +71,10 @@ func _cyl(radius: float, height: float, pos: Vector3, mat: Material, rot := Vect
 
 
 func _build() -> void:
-	var body := _body_mat(NAVY)
-	var panel := _body_mat(NAVY_LIGHT)
+	var body := _body_mat(system.get("body", NAVY))
+	var panel := _body_mat(system.get("panel", NAVY_LIGHT))
 	var trim := _glow_mat(ICE, 1.6)
-	var accent := _glow_mat(RED, 2.2)
+	var accent := _glow_mat(system.get("accent", RED), 2.2)
 	# every system gets its own silhouette (original shapes that only hint at the era)
 	match String(system["key"]):
 		"nes":  # flat boxy console with a front-loading door
@@ -175,9 +175,10 @@ func _build() -> void:
 			_cyl(0.035, 0.03, Vector3(0.4, 0.16, 0.06), accent, Vector3(PI / 2, 0, 0))
 	label = Label3D.new()
 	label.text = String(system["name"]).to_upper()
-	label.font_size = 64
-	label.pixel_size = 0.0034
-	label.outline_size = 0
+	label.font_size = 96
+	label.pixel_size = 0.0025
+	label.outline_size = 14
+	label.outline_modulate = Color(1, 1, 1, 0.9)
 	label.modulate = NAVY
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = false

@@ -8,15 +8,22 @@ extends Node3D
 
 signal system_selected(system_key: String)
 
-const ARC_RADIUS := 6.6
+const ARC_RADIUS := 9.0
 const ARC_CENTER := Vector3(0, 0, 1.0)
-const ARC_SPAN := deg_to_rad(190.0)
+const ARC_SPAN := deg_to_rad(200.0)
 const PEDESTAL_HEIGHT := 0.55
-const FIGHTER_START := Vector3(0, 0, 2.6)
-const AREA_RADIUS := 5.0           # how far from the middle the fighter can run
+const FIGHTER_START := Vector3(0, 0, 3.0)
+const AREA_RADIUS := 7.2           # how far from the middle the fighter can run
 const RUN_SPEED := 9.0
-const CAMERA_OFFSET := Vector3(0.0, 6.2, 8.4)
-const CAMERA_LOOK_OFFSET := Vector3(0.0, 0.4, -1.6)
+# wide view: pulled back and up, so there is room to fight
+const CAMERA_OFFSET := Vector3(0.0, 6.8, 9.6)
+const CAMERA_LOOK_OFFSET := Vector3(0.0, 0.4, -2.2)
+# close view: over the fighter's shoulder when he walks up to a console
+const ZOOM_START := 4.0    # distance from a console's kick spot where the camera starts moving in
+const ZOOM_FULL := 1.0     # fully over the shoulder at this distance
+const SHOULDER_BACK := 3.3
+const SHOULDER_UP := 2.2
+const SHOULDER_SIDE := 2.3
 const TAP_MAX_MOVE := 18.0
 const TAP_MAX_TIME := 0.3
 const PICK_RADIUS_PX := 120.0
@@ -32,6 +39,10 @@ var flash: ColorRect
 var _time := 0.0
 var _shake := 0.0
 var _cam_focus := Vector3.ZERO
+var _cam_pos := Vector3.ZERO
+var _cam_look := Vector3.ZERO
+var _zoom := 0.0
+var _zoom_console := -1
 var _move_target := Vector3.ZERO
 var _moving := false
 var _goal_console := -1        # console the fighter is running to (kicks on arrival)
@@ -64,7 +75,7 @@ func _ready() -> void:
 		if consoles[i].system["key"] == last:
 			_last_played = i
 			_keyboard_pick = i
-	_cam_focus = Vector3(fighter.position.x * 0.45, 0, fighter.position.z * 0.3)
+	_cam_focus = Vector3(fighter.position.x * 0.4, 0, fighter.position.z * 0.25)
 	_process(0.0)
 
 
@@ -197,7 +208,10 @@ func console_rest_position(i: int) -> Vector3:
 func kick_spot(i: int) -> Vector3:
 	var toward_middle := ARC_CENTER - pedestals[i]
 	toward_middle.y = 0
-	return pedestals[i] + toward_middle.normalized() * 1.45
+	toward_middle = toward_middle.normalized()
+	# stand a little to one side, so in the close-up he and the console are both in view
+	var side := toward_middle.cross(Vector3.UP)
+	return pedestals[i] + toward_middle * 1.45 + side * 0.6
 
 
 func _clamp_to_area(p: Vector3) -> Vector3:
@@ -281,15 +295,50 @@ func _update_consoles() -> void:
 
 
 func _update_camera(delta: float) -> void:
-	var k := 1.0 - exp(-3.0 * delta) if delta > 0.0 else 1.0
-	var follow := Vector3(fighter.position.x * 0.45, 0, fighter.position.z * 0.3)
+	var k := 1.0 - exp(-4.0 * delta) if delta > 0.0 else 1.0
+	# wide view follows the fighter loosely
+	var follow := Vector3(fighter.position.x * 0.4, 0, fighter.position.z * 0.25)
 	_cam_focus = _cam_focus.lerp(follow, k)
+	var wide_pos := _cam_focus + CAMERA_OFFSET
+	var wide_look := _cam_focus + CAMERA_LOOK_OFFSET
+	# close view: the console he is heading to (or standing near) fills the screen over his shoulder
+	var target := _goal_console
+	if _launching and _launch_console != null:
+		target = consoles.find(_launch_console)
+	if target < 0:
+		var best := ZOOM_START
+		for i in consoles.size():
+			var d := fighter.position.distance_to(kick_spot(i))
+			if d < best:
+				best = d
+				target = i
+	var want := 0.0
+	if target >= 0:
+		var d := fighter.position.distance_to(kick_spot(target))
+		want = clampf((ZOOM_START - d) / (ZOOM_START - ZOOM_FULL), 0.0, 1.0)
+		want = want * want * (3.0 - 2.0 * want)
+		_zoom_console = target
+	_zoom = lerpf(_zoom, want, k) if delta > 0.0 else want
+	var pos := wide_pos
+	var look := wide_look
+	if _zoom_console >= 0 and _zoom > 0.001:
+		var console_pos := pedestals[_zoom_console] + Vector3(0, PEDESTAL_HEIGHT + 0.5, 0)
+		var dir := console_pos - kick_spot(_zoom_console)
+		dir.y = 0
+		dir = dir.normalized()
+		var side := dir.cross(Vector3.UP).normalized()
+		var spot := kick_spot(_zoom_console).lerp(fighter.position, 0.5)
+		var close_pos := spot - dir * SHOULDER_BACK + Vector3.UP * SHOULDER_UP - side * SHOULDER_SIDE
+		pos = wide_pos.lerp(close_pos, _zoom)
+		look = wide_look.lerp(console_pos - side * 0.5, _zoom)
+	_cam_pos = pos
+	_cam_look = look
 	var shake := Vector3.ZERO
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 3.0)
 		shake = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.08
-	camera.position = _cam_focus + CAMERA_OFFSET + shake
-	camera.look_at(_cam_focus + CAMERA_LOOK_OFFSET)
+	camera.position = _cam_pos + shake
+	camera.look_at(_cam_look)
 
 
 func _floor_point(screen_pos: Vector2) -> Variant:

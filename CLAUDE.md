@@ -70,6 +70,9 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
     its own shape: Game Boy and Game Boy Color, the two Neo Geo Pockets and the two WonderSwans share one each.
   - Tap a console and the fighter runs up to it and kicks it. Tap or drag on the floor to run around. The open
     floor in front is where the menu fight happens. A tap while he runs or kicks skips straight to the games.
+  - Camera: wide and high in the open space (room to fight). As he walks up to a console it moves in over his
+    shoulder, so the console and its name fill the screen; walking away widens it again. Over the shoulder, not
+    first person, so the fighter and his kick stay in view (owner to confirm).
   - On select: a dragon fire roundhouse kick. A fiery dragon bursts from the kick, hits the console, and the
     console flies at the camera and opens into that system's game list.
   - It must look visually stunning: real 3D, particles, fire, glow, impact effects. Not flat or cartoonish.
@@ -88,8 +91,9 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
       splashes on hits; not realistic water, so it runs well on phones.
   - Quick way back to games: the console played last pulses gently on its pedestal. One tap goes back in. No "continue" button and no win streak counter (keep it a menu, not a game).
   - Consoles are small 3D models the fighter can kick (they spin, catch fire, fly at the camera).
-    Each one hints at its era with an original shape and Kelvpad colors, never a copy of real hardware or a
-    logo, with the system name in plain text in Kelvpad's own font underneath.
+    Each one hints at its era with an original shape and its own colors (light grey, charcoal, purple and so
+    on), with Kelvpad's ice-blue glow trim on all of them. Never a copy of real hardware or a logo. The system
+    name is plain text in Kelvpad's own font underneath.
   - Speed: the kick into a game list takes about one second, and a tap skips it.
 - Menu fight (in the first release, the owner's decision): the fight happens right on the home screen, in the
   same open white void, on the open floor in front of the pedestals. No separate fight screen, no pause menu, no quit button.
