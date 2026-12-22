@@ -122,3 +122,4 @@ by section 5(a) of the GNU General Public License version 3.
   layout is renamed `pedestals.tscn` and kept as a backup. CI now tests both layouts.
 - Added fonts Anton and Oswald (SIL Open Font License 1.1) from github.com/google/fonts, with their licenses, in
   `kelvpad-home/third_party/fonts/`.
+- Plan: the owner approved the list layout; the kick may come back later as the host kicking the floating console.

@@ -70,6 +70,8 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   menus (the owner showed a stylish RPG command menu and a fighting-game main menu as mood references), but
   Kelvpad's own layout, colors and open-licensed fonts (Anton, Oswald: SIL OFL, in `third_party/fonts/`); never
   copy another game's art, fonts or layout exactly. The pedestal layout (`pedestals.tscn`) is kept as a backup.
+  - Owner likes this layout (2026-12-22). Later: bring the kick back here, with the host kicking the floating
+    console beside him when you open it (fast, about a second, a tap skips it), once the real fighter exists.
 - Vision (draft, still evolving; the owner will try different looks):
   - Setting: an endless white void, no walls, no horizon line, soft even light, like the empty white
     loading room in The Matrix (mood reference only, no assets from the film). A faint navy glow may tie it
