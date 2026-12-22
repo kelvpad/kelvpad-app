@@ -1,65 +1,71 @@
-# Kelvpad living home screen: the white void, the console wheel, the host fighter and the kick.
+# Kelvpad living home screen: an open white void with the consoles on glowing pedestals in the back.
 # Copyright (C) 2026 Maplehaven Studio. GPL v3 (see COPYING).
 #
-# Swipe left or right to turn the wheel (the fighter walks with it). Tap the glowing console, or press Enter,
-# and the fighter kicks it: a fire dragon hits it and it flies at the camera, then the app opens its games.
-# A tap during the kick skips straight to the games. Arrow keys also turn the wheel on a computer.
+# Tap a console: the fighter runs up to it and kicks it; a fire dragon hits it, it flies past him at the camera,
+# and the app opens that console's games. Tap or drag on the floor to run around the space. A tap while he runs
+# or kicks skips straight to the games. On a computer: arrow keys pick a console, Enter goes.
 extends Node3D
 
-signal system_selected(system_id: String)
+signal system_selected(system_key: String)
 
-const RADIUS := 3.9
-const WHEEL_Y := 1.25
-const WHEEL_TILT := 0.75  # front of the wheel dips, back rises, so the fighter is never hidden
-const SELECT_ANGLE := deg_to_rad(32.0)  # the selected console sits front-right of the fighter
-const CAMERA_POS := Vector3(0.0, 2.85, 7.7)
-const CAMERA_LOOK := Vector3(0.0, 1.05, 0.0)
-const DRAG_RADIANS_PER_PIXEL := 0.0045
+const ARC_RADIUS := 6.6
+const ARC_CENTER := Vector3(0, 0, 1.0)
+const ARC_SPAN := deg_to_rad(190.0)
+const PEDESTAL_HEIGHT := 0.55
+const FIGHTER_START := Vector3(0, 0, 2.6)
+const AREA_RADIUS := 5.0           # how far from the middle the fighter can run
+const RUN_SPEED := 9.0
+const CAMERA_OFFSET := Vector3(0.0, 6.2, 8.4)
+const CAMERA_LOOK_OFFSET := Vector3(0.0, 0.4, -1.6)
 const TAP_MAX_MOVE := 18.0
 const TAP_MAX_TIME := 0.3
+const PICK_RADIUS_PX := 120.0
 
 var camera: Camera3D
 var fighter: KelvpadStandInFighter
 var fx: KelvpadFireFx
 var consoles: Array[KelvpadConsoleModel] = []
+var pedestals: Array[Vector3] = []
+var _pedestal_rings: Array[StandardMaterial3D] = []
 var flash: ColorRect
 
-var _step := 0.0
-var _wheel := 0.0          # current wheel angle
-var _wheel_target := 0.0   # where it is easing to
-var _wheel_speed := 0.0
-var _selected := 0
-var _dragging := false
-var _drag_start := Vector2.ZERO
-var _drag_start_time := 0.0
-var _drag_wheel_start := 0.0
-var _last_drag_x := 0.0
-var _fling := 0.0
-var _launching := false
-var _launch_console: KelvpadConsoleModel
-var _launch_id := ""
 var _time := 0.0
 var _shake := 0.0
+var _cam_focus := Vector3.ZERO
+var _move_target := Vector3.ZERO
+var _moving := false
+var _goal_console := -1        # console the fighter is running to (kicks on arrival)
+var _keyboard_pick := -1
+var _last_played := -1
+var _pressed := false
+var _press_pos := Vector2.ZERO
+var _press_time := 0.0
+var _dragged := false
+var _launching := false
+var _launch_console: KelvpadConsoleModel
+var _launch_key := ""
 
 
 func _ready() -> void:
 	_build_world()
-	_build_wheel()
+	_build_pedestals()
 	fighter = KelvpadStandInFighter.new()
 	fighter.scale = Vector3.ONE * 1.3
+	fighter.position = FIGHTER_START
 	add_child(fighter)
+	fighter.turn_to(0.0)  # face the camera
 	fighter.kick_impact.connect(_on_kick_impact)
 	fx = KelvpadFireFx.new()
 	add_child(fx)
 	fx.dragon_hit.connect(_on_dragon_hit)
 	_build_overlay()
-	# start on the console played last
 	var last := KelvpadBridge.last_system()
 	for i in consoles.size():
-		if consoles[i].system["id"] == last:
-			_wheel = -i * _step
-			_wheel_target = _wheel
-	_update_wheel(0.0)
+		if consoles[i].system["key"] == last:
+			_last_played = i
+			_keyboard_pick = i
+	_cam_focus = Vector3(fighter.position.x * 0.45, 0, fighter.position.z * 0.3)
+	_process(0.0)
 
 
 func _build_world() -> void:
@@ -87,7 +93,7 @@ func _build_world() -> void:
 	key.light_energy = 1.25
 	key.shadow_enabled = true
 	key.shadow_blur = 2.5
-	key.directional_shadow_max_distance = 25.0
+	key.directional_shadow_max_distance = 30.0
 	add_child(key)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, -150, 0)
@@ -98,7 +104,7 @@ func _build_world() -> void:
 	# the floor only shows shadows, so the void has no horizon line
 	var floor_mi := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(60, 60)
+	plane.size = Vector2(80, 80)
 	floor_mi.mesh = plane
 	var floor_mat := StandardMaterial3D.new()
 	floor_mat.albedo_color = Color(0.965, 0.972, 0.99)
@@ -107,17 +113,17 @@ func _build_world() -> void:
 	floor_mi.material_override = floor_mat
 	add_child(floor_mi)
 
-	# a faint navy glow on the floor under the fighter ties the void to the Kelvpad brand
+	# a faint navy glow on the floor marks the space you can move around in
 	var glow := MeshInstance3D.new()
 	var gp := PlaneMesh.new()
-	gp.size = Vector2(9, 9)
+	gp.size = Vector2(16, 16)
 	glow.mesh = gp
-	glow.position.y = 0.005
+	glow.position = Vector3(ARC_CENTER.x, 0.005, ARC_CENTER.z - 1.0)
 	var gm := StandardMaterial3D.new()
 	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var g := Gradient.new()
-	g.set_color(0, Color(0.1, 0.16, 0.42, 0.22))
+	g.set_color(0, Color(0.1, 0.16, 0.42, 0.2))
 	g.set_color(1, Color(0.1, 0.16, 0.42, 0.0))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
@@ -129,18 +135,48 @@ func _build_world() -> void:
 	add_child(glow)
 
 	camera = Camera3D.new()
-	camera.fov = 44.0
-	camera.position = CAMERA_POS
+	camera.fov = 50.0
 	add_child(camera)
-	camera.look_at(CAMERA_LOOK)
 
 
-func _build_wheel() -> void:
-	for sys in KelvpadSystems.LIST:
-		var c := KelvpadConsoleModel.make(sys)
+func _build_pedestals() -> void:
+	var n := KelvpadSystems.LIST.size()
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.1, 0.14, 0.3)
+	stone.roughness = 0.25
+	stone.metallic = 0.6
+	for i in n:
+		var a := -ARC_SPAN / 2.0 + ARC_SPAN * i / (n - 1)
+		var base := ARC_CENTER + Vector3(sin(a) * ARC_RADIUS, 0, -cos(a) * ARC_RADIUS)
+		pedestals.append(base)
+		var ped := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.52
+		cyl.bottom_radius = 0.6
+		cyl.height = PEDESTAL_HEIGHT
+		cyl.radial_segments = 48
+		ped.mesh = cyl
+		ped.material_override = stone
+		ped.position = base + Vector3(0, PEDESTAL_HEIGHT / 2.0, 0)
+		add_child(ped)
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.5
+		torus.outer_radius = 0.56
+		torus.rings = 48
+		ring.mesh = torus
+		var ring_mat := StandardMaterial3D.new()
+		ring_mat.albedo_color = KelvpadConsoleModel.ICE
+		ring_mat.emission_enabled = true
+		ring_mat.emission = KelvpadConsoleModel.ICE
+		ring_mat.emission_energy_multiplier = 1.0
+		ring.material_override = ring_mat
+		ring.position = base + Vector3(0, PEDESTAL_HEIGHT + 0.01, 0)
+		add_child(ring)
+		_pedestal_rings.append(ring_mat)
+		var c := KelvpadConsoleModel.make(KelvpadSystems.LIST[i])
 		add_child(c)
 		consoles.append(c)
-	_step = TAU / consoles.size()
 
 
 func _build_overlay() -> void:
@@ -153,146 +189,219 @@ func _build_overlay() -> void:
 	layer.add_child(flash)
 
 
-func console_angle(i: int) -> float:
-	return _wheel + i * _step + SELECT_ANGLE
-
-
 func console_rest_position(i: int) -> Vector3:
-	var a := console_angle(i)
-	var bob := sin(_time * 1.3 + i * 1.7) * 0.06
-	return Vector3(sin(a) * RADIUS, WHEEL_Y + bob - cos(a) * WHEEL_TILT, cos(a) * RADIUS)
+	return pedestals[i] + Vector3(0, PEDESTAL_HEIGHT + 0.3 + sin(_time * 1.3 + i * 1.7) * 0.06, 0)
 
 
-func _update_wheel(delta: float) -> void:
+## The spot in front of a pedestal where the fighter stands to kick it.
+func kick_spot(i: int) -> Vector3:
+	var toward_middle := ARC_CENTER - pedestals[i]
+	toward_middle.y = 0
+	return pedestals[i] + toward_middle.normalized() * 1.45
+
+
+func _clamp_to_area(p: Vector3) -> Vector3:
+	var flat := Vector3(p.x - ARC_CENTER.x, 0, p.z - ARC_CENTER.z)
+	if flat.length() > AREA_RADIUS:
+		flat = flat.normalized() * AREA_RADIUS
+	return Vector3(ARC_CENTER.x + flat.x, 0, ARC_CENTER.z + flat.z)
+
+
+## Run to a floor point.
+func run_to(p: Vector3) -> void:
+	_goal_console = -1
+	_move_target = _clamp_to_area(p)
+	_moving = true
+
+
+## Run up to a console and kick it.
+func go_to_console(i: int) -> void:
+	if _launching:
+		return
+	_goal_console = i
+	_move_target = kick_spot(i)
+	_moving = true
+
+
+func _process(delta: float) -> void:
 	_time += delta
-	if not _dragging:
-		if absf(_fling) > 0.0001:
-			_wheel_target += _fling
-			_fling = 0.0
-			_wheel_target = roundf(_wheel_target / _step) * _step
-		var before := _wheel
-		_wheel = lerpf(_wheel, _wheel_target, 1.0 - exp(-7.0 * delta)) if delta > 0.0 else _wheel_target
-		_wheel_speed = absf(_wheel - before) / maxf(delta, 0.0001)
-	else:
-		_wheel_speed *= 0.85
-	_selected = posmod(int(roundf(-_wheel / _step)), consoles.size())
+	_update_fighter(delta)
+	_update_consoles()
+	_update_camera(delta)
+
+
+func _update_fighter(delta: float) -> void:
+	if not _moving:
+		fighter.set_walk(0.0)
+		return
+	var to := _move_target - fighter.position
+	to.y = 0
+	var dist := to.length()
+	if dist < 0.05:
+		_moving = false
+		fighter.set_walk(0.0)
+		if _goal_console >= 0:
+			_start_kick(_goal_console)
+		else:
+			fighter.turn_to(0.0)
+		return
+	var step := minf(dist, RUN_SPEED * delta)
+	fighter.position += to / dist * step
+	fighter.turn_to(atan2(to.x, to.z))
+	fighter.set_walk(clampf(dist * 2.0, 0.4, 1.0))
+
+
+func _update_consoles() -> void:
+	var near := -1
+	var near_d := 2.2
+	for i in consoles.size():
+		var d := fighter.position.distance_to(kick_spot(i))
+		if d < near_d:
+			near_d = d
+			near = i
 	for i in consoles.size():
 		var c := consoles[i]
 		if c == _launch_console:
 			continue
 		c.position = console_rest_position(i)
-		# each console turns to show its face toward the camera, with a slow idle spin
-		var to_cam := (camera.global_position - c.position)
-		c.rotation.y = atan2(to_cam.x, to_cam.z) + sin(_time * 0.8 + i) * 0.25
-		var d := absf(angle_difference(console_angle(i), SELECT_ANGLE))
-		var h := clampf(1.0 - d / (_step * 0.8), 0.0, 1.0)
+		var to_cam := camera.global_position - c.position
+		c.rotation.y = atan2(to_cam.x, to_cam.z) + sin(_time * 0.8 + i) * 0.3
+		var h := 0.0
+		if i == _goal_console or i == near:
+			h = 1.0
+		elif i == _keyboard_pick:
+			h = 0.7
+		elif i == _last_played:
+			h = 0.45 + 0.15 * sin(_time * 3.0)  # the console played last pulses gently
 		c.set_highlight(h)
-		c.scale = Vector3.ONE * lerpf(0.62, 0.95, h)
-	fighter.turn_to(SELECT_ANGLE)
-	fighter.set_walk(clampf(_wheel_speed * 0.9, 0.0, 1.0))
+		c.label.visible = true
+		c.label.modulate.a = lerpf(0.8, 1.0, h)
+		c.scale = Vector3.ONE * lerpf(1.25, 1.45, h)
+		_pedestal_rings[i].emission_energy_multiplier = lerpf(0.8, 4.0, h)
 
 
-func _process(delta: float) -> void:
-	_update_wheel(delta)
+func _update_camera(delta: float) -> void:
+	var k := 1.0 - exp(-3.0 * delta) if delta > 0.0 else 1.0
+	var follow := Vector3(fighter.position.x * 0.45, 0, fighter.position.z * 0.3)
+	_cam_focus = _cam_focus.lerp(follow, k)
+	var shake := Vector3.ZERO
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 3.0)
-		camera.position = CAMERA_POS + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.08
-	else:
-		camera.position = CAMERA_POS
+		shake = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.08
+	camera.position = _cam_focus + CAMERA_OFFSET + shake
+	camera.look_at(_cam_focus + CAMERA_LOOK_OFFSET)
+
+
+func _floor_point(screen_pos: Vector2) -> Variant:
+	var from := camera.project_ray_origin(screen_pos)
+	var dir := camera.project_ray_normal(screen_pos)
+	if absf(dir.y) < 0.0001:
+		return null
+	var t := -from.y / dir.y
+	if t < 0.0:
+		return null
+	return from + dir * t
+
+
+func _pick_console(screen_pos: Vector2) -> int:
+	var best := -1
+	var best_d := PICK_RADIUS_PX
+	for i in consoles.size():
+		var p := consoles[i].global_position + Vector3(0, 0.2, 0)
+		if camera.is_position_behind(p):
+			continue
+		var d := camera.unproject_position(p).distance_to(screen_pos)
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if _launching:
-				_finish_launch()  # a tap during the kick skips straight to the games
+			if _launching or _goal_console >= 0:
+				if _goal_console >= 0 and not _launching:
+					# tapped again while he runs to a console: skip straight to its games
+					_launch_console = consoles[_goal_console]
+					_launch_key = String(_launch_console.system["key"])
+					_launching = true
+				_finish_launch()
 				return
-			_dragging = true
-			_drag_start = event.position
-			_drag_start_time = _time
-			_drag_wheel_start = _wheel_target
-			_last_drag_x = event.position.x
+			_pressed = true
+			_dragged = false
+			_press_pos = event.position
+			_press_time = _time
 		else:
-			_dragging = false
-			var moved: float = event.position.distance_to(_drag_start)
-			if moved < TAP_MAX_MOVE and _time - _drag_start_time < TAP_MAX_TIME:
-				_on_tap(event.position)
-	elif event is InputEventScreenDrag and _dragging and not _launching:
-		var dx: float = event.position.x - _drag_start.x
-		_wheel = _drag_wheel_start + dx * DRAG_RADIANS_PER_PIXEL
-		_wheel_target = _wheel
-		_wheel_speed = absf(event.relative.x) * DRAG_RADIANS_PER_PIXEL * 60.0
-		_fling = event.velocity.x * DRAG_RADIANS_PER_PIXEL * 0.12
+			if not _pressed:
+				return
+			_pressed = false
+			var moved: float = event.position.distance_to(_press_pos)
+			if not _dragged and moved < TAP_MAX_MOVE and _time - _press_time < TAP_MAX_TIME:
+				var i := _pick_console(event.position)
+				if i >= 0:
+					go_to_console(i)
+				else:
+					var p: Variant = _floor_point(event.position)
+					if p != null:
+						run_to(p)
+	elif event is InputEventScreenDrag and _pressed and not _launching:
+		if event.position.distance_to(_press_pos) >= TAP_MAX_MOVE:
+			_dragged = true
+		if _dragged:
+			var p: Variant = _floor_point(event.position)
+			if p != null:
+				run_to(p)
 	elif event is InputEventKey and event.pressed and not event.echo and not _launching:
 		match event.keycode:
 			KEY_LEFT:
-				_wheel_target += _step
+				_keyboard_pick = maxi(0, _keyboard_pick - 1) if _keyboard_pick >= 0 else 0
 			KEY_RIGHT:
-				_wheel_target -= _step
+				_keyboard_pick = mini(consoles.size() - 1, _keyboard_pick + 1)
 			KEY_ENTER, KEY_SPACE:
-				launch_selected()
+				if _keyboard_pick >= 0:
+					go_to_console(_keyboard_pick)
 
 
-func _on_tap(pos: Vector2) -> void:
-	# find the console closest to the tap on screen
-	var best := -1
-	var best_d := 110.0
-	for i in consoles.size():
-		if camera.is_position_behind(consoles[i].global_position):
-			continue
-		var sp := camera.unproject_position(consoles[i].global_position + Vector3(0, 0.25, 0))
-		var d := sp.distance_to(pos)
-		if d < best_d:
-			best_d = d
-			best = i
-	if best == -1:
-		return
-	if best == _selected:
-		launch_selected()
-	else:
-		# turn the wheel the short way round to the tapped console
-		var diff := angle_difference(console_angle(best), SELECT_ANGLE)
-		_wheel_target = roundf((_wheel_target + diff) / _step) * _step
-
-
-func launch_selected() -> void:
-	if _launching:
-		return
+func _start_kick(i: int) -> void:
 	_launching = true
-	_launch_console = consoles[_selected]
-	_launch_id = String(_launch_console.system["id"])
-	_wheel_target = roundf(_wheel_target / _step) * _step
+	_launch_console = consoles[i]
+	_launch_key = String(_launch_console.system["key"])
+	var to := pedestals[i] - fighter.position
+	fighter.turn_to(atan2(to.x, to.z))
 	fighter.play_kick()
 
 
 func _on_kick_impact() -> void:
-	if not _launching:
+	if not _launching or _launch_console == null:
 		return
-	fx.dragon_strike(fighter.foot_position(), _launch_console.global_position + Vector3(0, 0.25, 0))
+	fx.dragon_strike(fighter.foot_position(), _launch_console.global_position + Vector3(0, 0.2, 0))
 
 
 func _on_dragon_hit() -> void:
-	if not _launching:
+	if not _launching or _launch_console == null:
 		return
 	_shake = 1.0
 	var c := _launch_console
 	var tw := create_tween().set_parallel(true)
-	var target := camera.global_position + (CAMERA_LOOK - camera.global_position).normalized() * 1.8
-	tw.tween_property(c, "position", target, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(c, "rotation", c.rotation + Vector3(TAU * 1.5, TAU, 0.4), 0.36)
-	tw.tween_property(c, "scale", Vector3.ONE * 1.5, 0.36)
-	tw.tween_property(flash, "color:a", 1.0, 0.16).set_delay(0.22)
+	var target := camera.global_position - camera.global_transform.basis.z * 1.8
+	tw.tween_property(c, "position", target, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(c, "rotation", c.rotation + Vector3(TAU * 1.5, TAU, 0.4), 0.38)
+	tw.tween_property(c, "scale", Vector3.ONE * 1.6, 0.38)
+	tw.tween_property(flash, "color:a", 1.0, 0.16).set_delay(0.24)
 	tw.chain().tween_callback(_finish_launch)
 
 
 func _finish_launch() -> void:
 	if not _launching:
 		return
-	var id := _launch_id
-	system_selected.emit(id)
-	KelvpadBridge.open_system(id)
+	var key := _launch_key
+	system_selected.emit(key)
+	KelvpadBridge.open_system(key)
 	# reset, so the screen is ready when the player comes back
 	_launching = false
 	_launch_console = null
+	_goal_console = -1
+	_moving = false
 	var tw := create_tween()
 	tw.tween_property(flash, "color:a", 0.0, 0.35).set_delay(0.25)

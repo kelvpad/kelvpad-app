@@ -58,17 +58,18 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
 ## Home screen plan (Godot)
 
 - A 3D home screen built in Godot 4 (MIT), embedded with the Godot Android library (`GodotFragment`).
-- Floating, original stylized 3D consoles scroll sideways. An original draconic martial artist (navy gi,
-  dragon crest, scale shoulder armor, red sash) idles in a breathing stance, runs with the scroll, and on select
-  does a special kick that sends the console flying at the camera, opening that system's game list.
+- Original stylized 3D consoles on pedestals. An original draconic martial artist (navy gi, dragon crest, scale
+  shoulder armor, red sash) idles in a breathing stance, runs to the console you pick, and does a special kick
+  that sends it flying at the camera, opening that system's game list. Code: `kelvpad-home/` (Godot 4.8).
 - Vision (draft, still evolving; the owner will try different looks):
   - Setting: an endless white void, no walls, no horizon line, soft even light, like the empty white
     loading room in The Matrix (mood reference only, no assets from the film). A faint navy glow may tie it
     to the Kelvpad brand; to be tested.
-  - The fighter stands in the void at the center of a wheel of floating consoles that circles around him,
-    both clearly visible.
-  - Scrolling turns the wheel, and the fighter walks with it, interacting with the wheel rather than standing
-    in the background.
+  - Layout (owner's choice, 2026-12-22, replaces the wheel): the consoles stand on glowing navy pedestals in an
+    arc at the back of the void, like a small open space. One console per system the app plays (14), each with
+    its own shape: Game Boy and Game Boy Color, the two Neo Geo Pockets and the two WonderSwans share one each.
+  - Tap a console and the fighter runs up to it and kicks it. Tap or drag on the floor to run around. The open
+    floor in front is where the menu fight happens. A tap while he runs or kicks skips straight to the games.
   - On select: a dragon fire roundhouse kick. A fiery dragon bursts from the kick, hits the console, and the
     console flies at the camera and opens into that system's game list.
   - It must look visually stunning: real 3D, particles, fire, glow, impact effects. Not flat or cartoonish.
@@ -85,9 +86,8 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
     - Her: water, his opposite. Quick and flowing, white and silver outfit, a koi crest (the koi that climbs a
       waterfall and becomes a dragon). Stylized glowing water ribbons swirl around her like a fish tail, with
       splashes on hits; not realistic water, so it runs well on phones.
-  - Quick way back to games: the wheel starts on the console played last, with that game glowing on top. One tap
-    goes back in. No "continue" button and no win streak counter (keep it a menu, not a game).
-  - Consoles on the wheel are small 3D models the fighter can kick (they spin, catch fire, fly at the camera).
+  - Quick way back to games: the console played last pulses gently on its pedestal. One tap goes back in. No "continue" button and no win streak counter (keep it a menu, not a game).
+  - Consoles are small 3D models the fighter can kick (they spin, catch fire, fly at the camera).
     Each one hints at its era with an original shape and Kelvpad colors, never a copy of real hardware or a
     logo, with the system name in plain text in Kelvpad's own font underneath.
   - Speed: the kick into a game list takes about one second, and a tap skips it.

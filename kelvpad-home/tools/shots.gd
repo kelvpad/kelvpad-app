@@ -9,8 +9,8 @@ var t := 0.0
 var out := ""
 var film := false
 var frame := 0
-var shots := {0.8: "idle", 1.75: "turning", 3.6: "selected", 4.05: "kick", 4.18: "dragon", 4.25: "dragon2",
-		4.42: "impact", 4.62: "flying"}
+var shots := {0.9: "idle", 1.5: "running", 2.4: "arrive", 2.7: "kick", 2.85: "dragon", 3.05: "impact",
+		3.3: "flying"}
 var done := {}
 
 func _initialize() -> void:
@@ -30,12 +30,12 @@ func _save(file_name: String) -> void:
 
 func _process(_delta: float) -> bool:
 	t += 1.0 / 30.0
-	if t > 1.0 and not done.has("turn"):
-		done["turn"] = true
-		home._wheel_target -= home._step * 3
-	if t > 3.8 and not done.has("kick"):
-		done["kick"] = true
-		home.launch_selected()
+	if t > 1.0 and not done.has("run"):
+		done["run"] = true
+		home.run_to(Vector3(-2.0, 0, 0.5))  # like dragging him across the floor
+	if t > 1.8 and not done.has("pick"):
+		done["pick"] = true
+		home.go_to_console(3)  # like tapping the PS1 console
 	if film:
 		_save("f%04d.png" % frame)
 		frame += 1
@@ -44,4 +44,4 @@ func _process(_delta: float) -> bool:
 			if t >= k and not done.has(k):
 				done[k] = true
 				_save("%s.png" % shots[k])
-	return t > 5.2
+	return t > 4.6

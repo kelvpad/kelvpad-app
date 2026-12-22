@@ -19,7 +19,7 @@ var _highlight := 0.0
 static func make(sys: Dictionary) -> KelvpadConsoleModel:
 	var m := KelvpadConsoleModel.new()
 	m.system = sys
-	m.name = "Console_" + String(sys["id"])
+	m.name = "Console_" + String(sys["key"])
 	m._build()
 	return m
 
@@ -75,36 +75,76 @@ func _build() -> void:
 	var panel := _body_mat(NAVY_LIGHT)
 	var trim := _glow_mat(ICE, 1.6)
 	var accent := _glow_mat(RED, 2.2)
-	match String(system["shape"]):
-		"home":
-			_box(Vector3(1.1, 0.26, 0.8), Vector3(0, 0.13, 0), body)
-			_box(Vector3(1.0, 0.04, 0.7), Vector3(0, 0.28, 0), panel)
-			# cartridge sticking out of the top slot
-			_box(Vector3(0.5, 0.36, 0.08), Vector3(0, 0.42, -0.08), panel)
-			_box(Vector3(0.46, 0.02, 0.09), Vector3(0, 0.55, -0.08), trim)
-			_box(Vector3(1.12, 0.02, 0.02), Vector3(0, 0.2, 0.41), trim)
-			_cyl(0.035, 0.02, Vector3(0.42, 0.2, 0.41), accent, Vector3(PI / 2, 0, 0))
-		"disc":
+	# every system gets its own silhouette (original shapes that only hint at the era)
+	match String(system["key"]):
+		"nes":  # flat boxy console with a front-loading door
+			_box(Vector3(1.0, 0.3, 0.85), Vector3(0, 0.15, 0), body)
+			_box(Vector3(0.6, 0.14, 0.02), Vector3(0, 0.17, 0.43), panel)
+			_box(Vector3(1.02, 0.02, 0.6), Vector3(0, 0.31, -0.1), trim)
+			_cyl(0.03, 0.02, Vector3(-0.38, 0.1, 0.43), accent, Vector3(PI / 2, 0, 0))
+		"snes":  # wider, two-tone, cartridge on top
+			_box(Vector3(1.15, 0.2, 0.8), Vector3(0, 0.1, 0), panel)
+			_box(Vector3(0.7, 0.08, 0.6), Vector3(0, 0.24, -0.02), body)
+			_box(Vector3(0.48, 0.28, 0.07), Vector3(0, 0.38, -0.05), body)
+			_box(Vector3(0.44, 0.02, 0.08), Vector3(0, 0.52, -0.05), trim)
+			_cyl(0.045, 0.03, Vector3(-0.42, 0.21, 0.25), accent)
+			_cyl(0.045, 0.03, Vector3(0.42, 0.21, 0.25), trim)
+		"n64":  # wide body with a raised hump and a tall cartridge
+			_box(Vector3(1.2, 0.18, 0.85), Vector3(0, 0.09, 0), body)
+			_box(Vector3(0.62, 0.14, 0.62), Vector3(0, 0.25, -0.05), panel)
+			_box(Vector3(0.38, 0.34, 0.07), Vector3(0, 0.45, -0.05), body)
+			_box(Vector3(0.34, 0.02, 0.08), Vector3(0, 0.62, -0.05), trim)
+			_box(Vector3(1.22, 0.02, 0.02), Vector3(0, 0.12, 0.43), trim)
+			_cyl(0.035, 0.02, Vector3(0.45, 0.19, 0.3), accent)
+		"psx":  # disc console with a round lid
 			_box(Vector3(1.15, 0.22, 0.85), Vector3(0, 0.11, 0), body)
 			_cyl(0.3, 0.03, Vector3(0.12, 0.235, -0.02), panel)
 			_cyl(0.31, 0.012, Vector3(0.12, 0.25, -0.02), trim)
 			_cyl(0.05, 0.03, Vector3(-0.4, 0.235, 0.25), accent)
 			_box(Vector3(1.17, 0.02, 0.02), Vector3(0, 0.15, 0.43), trim)
-		"handheld":
+		"atari2600":  # low wedge with a ridged front and switches on top
+			var wedge := _box(Vector3(1.1, 0.2, 0.75), Vector3(0, 0.12, 0), body)
+			wedge.rotation.x = -0.12
+			for k in 5:
+				_box(Vector3(1.0, 0.015, 0.02), Vector3(0, 0.08 + k * 0.03, 0.39), panel)
+			for k in 4:
+				_box(Vector3(0.05, 0.08, 0.05), Vector3(-0.3 + k * 0.2, 0.27, -0.15), trim)
+			_box(Vector3(0.35, 0.05, 0.25), Vector3(0, 0.25, 0.05), accent)
+		"atari7800":  # flatter wedge, wide accent stripe
+			var w2 := _box(Vector3(1.2, 0.16, 0.85), Vector3(0, 0.1, 0), body)
+			w2.rotation.x = -0.08
+			_box(Vector3(1.22, 0.04, 0.12), Vector3(0, 0.15, 0.38), accent)
+			_box(Vector3(0.4, 0.04, 0.2), Vector3(0.1, 0.2, -0.15), panel)
+			_box(Vector3(0.38, 0.015, 0.02), Vector3(0.1, 0.225, -0.05), trim)
+		"pce":  # tiny square console
+			_box(Vector3(0.55, 0.14, 0.55), Vector3(0, 0.07, 0), body)
+			_box(Vector3(0.45, 0.02, 0.2), Vector3(0, 0.15, 0.12), trim)
+			_box(Vector3(0.3, 0.06, 0.03), Vector3(0, 0.12, -0.27), panel)
+			_cyl(0.03, 0.02, Vector3(0.18, 0.15, -0.15), accent)
+		"gb":  # tall handheld, screen on top, cross pad and two buttons
 			_box(Vector3(0.52, 0.86, 0.12), Vector3(0, 0.43, 0), body)
 			_box(Vector3(0.4, 0.34, 0.02), Vector3(0, 0.6, 0.065), trim)
 			_box(Vector3(0.16, 0.05, 0.03), Vector3(-0.12, 0.25, 0.07), panel)
 			_box(Vector3(0.05, 0.16, 0.03), Vector3(-0.12, 0.25, 0.07), panel)
 			_cyl(0.04, 0.03, Vector3(0.12, 0.27, 0.07), accent, Vector3(PI / 2, 0, 0))
 			_cyl(0.04, 0.03, Vector3(0.2, 0.22, 0.07), accent, Vector3(PI / 2, 0, 0))
-		"wide":
-			_box(Vector3(1.05, 0.46, 0.12), Vector3(0, 0.23, 0), body)
-			_box(Vector3(0.5, 0.3, 0.02), Vector3(0, 0.25, 0.065), trim)
-			_box(Vector3(0.14, 0.045, 0.03), Vector3(-0.38, 0.25, 0.07), panel)
-			_box(Vector3(0.045, 0.14, 0.03), Vector3(-0.38, 0.25, 0.07), panel)
-			_cyl(0.035, 0.03, Vector3(0.36, 0.27, 0.07), accent, Vector3(PI / 2, 0, 0))
-			_cyl(0.035, 0.03, Vector3(0.43, 0.22, 0.07), accent, Vector3(PI / 2, 0, 0))
-		"dual":
+		"gba":  # wide handheld, rounded grips
+			_box(Vector3(0.7, 0.42, 0.12), Vector3(0, 0.21, 0), body)
+			_cyl(0.21, 0.12, Vector3(-0.35, 0.21, 0), body, Vector3(PI / 2, 0, 0))
+			_cyl(0.21, 0.12, Vector3(0.35, 0.21, 0), body, Vector3(PI / 2, 0, 0))
+			_box(Vector3(0.44, 0.3, 0.02), Vector3(0, 0.22, 0.065), trim)
+			_box(Vector3(0.12, 0.04, 0.03), Vector3(-0.38, 0.22, 0.07), panel)
+			_box(Vector3(0.04, 0.12, 0.03), Vector3(-0.38, 0.22, 0.07), panel)
+			_cyl(0.035, 0.03, Vector3(0.36, 0.24, 0.07), accent, Vector3(PI / 2, 0, 0))
+			_cyl(0.035, 0.03, Vector3(0.43, 0.19, 0.07), accent, Vector3(PI / 2, 0, 0))
+		"psp":  # long slim handheld with a big screen
+			_box(Vector3(0.9, 0.36, 0.08), Vector3(0, 0.18, 0), body)
+			_cyl(0.18, 0.08, Vector3(-0.45, 0.18, 0), body, Vector3(PI / 2, 0, 0))
+			_cyl(0.18, 0.08, Vector3(0.45, 0.18, 0), body, Vector3(PI / 2, 0, 0))
+			_box(Vector3(0.66, 0.3, 0.02), Vector3(0, 0.18, 0.045), trim)
+			_cyl(0.03, 0.02, Vector3(-0.5, 0.18, 0.045), accent, Vector3(PI / 2, 0, 0))
+			_cyl(0.03, 0.02, Vector3(0.5, 0.18, 0.045), accent, Vector3(PI / 2, 0, 0))
+		"nds":  # two-screen clamshell
 			_box(Vector3(0.7, 0.42, 0.07), Vector3(0, 0.21, 0), body)
 			var lid := _box(Vector3(0.7, 0.42, 0.06), Vector3(0, 0.62, -0.12), body)
 			lid.rotation.x = -0.35
@@ -112,15 +152,36 @@ func _build() -> void:
 			var top_screen := _box(Vector3(0.44, 0.3, 0.02), Vector3(0, 0.63, -0.08), trim)
 			top_screen.rotation.x = -0.35
 			_cyl(0.03, 0.02, Vector3(0.28, 0.1, 0.04), accent, Vector3(PI / 2, 0, 0))
+		"lynx":  # very wide handheld with the screen in the middle
+			_box(Vector3(1.25, 0.4, 0.16), Vector3(0, 0.2, 0), body)
+			_box(Vector3(0.48, 0.28, 0.02), Vector3(0, 0.21, 0.085), trim)
+			_box(Vector3(0.14, 0.045, 0.03), Vector3(-0.45, 0.21, 0.09), panel)
+			_box(Vector3(0.045, 0.14, 0.03), Vector3(-0.45, 0.21, 0.09), panel)
+			_cyl(0.04, 0.03, Vector3(0.42, 0.24, 0.09), accent, Vector3(PI / 2, 0, 0))
+			_cyl(0.04, 0.03, Vector3(0.52, 0.18, 0.09), accent, Vector3(PI / 2, 0, 0))
+		"ngp":  # small handheld with a round thumb stick
+			_box(Vector3(0.6, 0.6, 0.12), Vector3(0, 0.3, 0), body)
+			_box(Vector3(0.36, 0.26, 0.02), Vector3(0, 0.42, 0.065), trim)
+			_cyl(0.08, 0.05, Vector3(-0.17, 0.15, 0.08), panel, Vector3(PI / 2, 0, 0))
+			_cyl(0.035, 0.03, Vector3(0.14, 0.17, 0.07), accent, Vector3(PI / 2, 0, 0))
+			_cyl(0.035, 0.03, Vector3(0.22, 0.13, 0.07), accent, Vector3(PI / 2, 0, 0))
+		"ws":  # slim handheld with buttons on both sides of the screen
+			_box(Vector3(0.95, 0.4, 0.1), Vector3(0, 0.2, 0), body)
+			_box(Vector3(0.42, 0.28, 0.02), Vector3(0.02, 0.22, 0.055), trim)
+			for k in 4:
+				var a := k * PI / 2
+				_cyl(0.025, 0.03, Vector3(-0.36 + cos(a) * 0.06, 0.2 + sin(a) * 0.06, 0.06), panel, Vector3(PI / 2, 0, 0))
+			_cyl(0.035, 0.03, Vector3(0.36, 0.24, 0.06), accent, Vector3(PI / 2, 0, 0))
+			_cyl(0.035, 0.03, Vector3(0.4, 0.16, 0.06), accent, Vector3(PI / 2, 0, 0))
 	label = Label3D.new()
 	label.text = String(system["name"]).to_upper()
 	label.font_size = 64
-	label.pixel_size = 0.0028
+	label.pixel_size = 0.0034
 	label.outline_size = 0
 	label.modulate = NAVY
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = false
-	label.position = Vector3(0, -0.28, 0)
+	label.position = Vector3(0, -0.18, 0.55)
 	add_child(label)
 
 

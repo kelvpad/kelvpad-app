@@ -104,3 +104,6 @@ by section 5(a) of the GNU General Public License version 3.
   fighter and consoles (Blender, Mixamo) will replace them. No outside assets are used.
 - CI: a new job imports the Godot project and runs the turn-and-kick test, failing on any script error.
 - Not yet: embedding in the Android app, the menu fight, the water fighter, sound, the 2D fallback.
+- Layout changed (owner's choice): the wheel is replaced by 14 consoles on glowing pedestals in an arc at the back
+  of an open space. Tap a console and the fighter runs to it and kicks it; tap or drag the floor to run around.
+  Paired systems share one console (GB/GBC, NGP/NGPC, WS/WSC), and every console has its own stand-in shape.

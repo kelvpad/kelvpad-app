@@ -1,26 +1,22 @@
-# Kelvpad home screen: the systems on the wheel.
+# Kelvpad home screen: the systems shown in the void, one console per system the app plays.
 # Copyright (C) 2026 Maplehaven Studio. GPL v3 (see COPYING).
-# "id" matches Lemuroid's SystemID dbname, so the Kotlin app can open that system's game list.
-# "shape" picks an original stand-in model: home (cartridge console), disc, handheld, wide (wide handheld),
-# dual (two-screen handheld). Names are plain text labels only, never logos.
+# "ids" are Lemuroid SystemID dbnames. Systems that share hardware are one console that opens both lists
+# (Game Boy and Game Boy Color, the two Neo Geo Pockets, the two WonderSwans). Names are plain text, never logos.
 class_name KelvpadSystems
 
 const LIST := [
-	{"id": "nes", "name": "NES", "shape": "home", "era": 1985},
-	{"id": "snes", "name": "SNES", "shape": "home", "era": 1990},
-	{"id": "n64", "name": "N64", "shape": "home", "era": 1996},
-	{"id": "psx", "name": "PS1", "shape": "disc", "era": 1994},
-	{"id": "psp", "name": "PSP", "shape": "wide", "era": 2004},
-	{"id": "gb", "name": "Game Boy", "shape": "handheld", "era": 1989},
-	{"id": "gbc", "name": "Game Boy Color", "shape": "handheld", "era": 1998},
-	{"id": "gba", "name": "GBA", "shape": "wide", "era": 2001},
-	{"id": "nds", "name": "DS", "shape": "dual", "era": 2004},
-	{"id": "atari2600", "name": "Atari 2600", "shape": "home", "era": 1977},
-	{"id": "atari7800", "name": "Atari 7800", "shape": "home", "era": 1986},
-	{"id": "lynx", "name": "Lynx", "shape": "wide", "era": 1989},
-	{"id": "pce", "name": "PC Engine", "shape": "home", "era": 1987},
-	{"id": "ngp", "name": "Neo Geo Pocket", "shape": "handheld", "era": 1998},
-	{"id": "ngc", "name": "Neo Geo Pocket Color", "shape": "handheld", "era": 1999},
-	{"id": "ws", "name": "WonderSwan", "shape": "handheld", "era": 1999},
-	{"id": "wsc", "name": "WonderSwan Color", "shape": "handheld", "era": 2000},
+	{"key": "nes", "ids": ["nes"], "name": "NES"},
+	{"key": "snes", "ids": ["snes"], "name": "SNES"},
+	{"key": "n64", "ids": ["n64"], "name": "N64"},
+	{"key": "psx", "ids": ["psx"], "name": "PS1"},
+	{"key": "psp", "ids": ["psp"], "name": "PSP"},
+	{"key": "gb", "ids": ["gb", "gbc"], "name": "Game Boy"},
+	{"key": "gba", "ids": ["gba"], "name": "GBA"},
+	{"key": "nds", "ids": ["nds"], "name": "DS"},
+	{"key": "atari2600", "ids": ["atari2600"], "name": "Atari 2600"},
+	{"key": "atari7800", "ids": ["atari7800"], "name": "Atari 7800"},
+	{"key": "lynx", "ids": ["lynx"], "name": "Lynx"},
+	{"key": "pce", "ids": ["pce"], "name": "PC Engine"},
+	{"key": "ngp", "ids": ["ngp", "ngc"], "name": "Neo Geo Pocket"},
+	{"key": "ws", "ids": ["ws", "wsc"], "name": "WonderSwan"},
 ]
