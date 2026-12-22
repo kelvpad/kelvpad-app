@@ -70,7 +70,7 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
     arc at the back of the void, like a small open space. One console per system the app plays (14), each with
     its own shape: Game Boy and Game Boy Color, the two Neo Geo Pockets and the two WonderSwans share one each.
   - Tap a console and the fighter runs up to it and the console opens. Tap or drag on the floor to run around. The open
-    floor in front is where the menu fight happens. A tap while he runs or kicks skips straight to the games.
+    floor in front is where the menu fight happens. A tap while he runs skips straight to the games.
   - Camera: wide and high in the open space (room to fight). As he walks up to a console it moves in over his
     shoulder, so the console and its name fill the screen; walking away widens it again. Over the shoulder, not
     first person, so the fighter stays in view (owner to confirm).
