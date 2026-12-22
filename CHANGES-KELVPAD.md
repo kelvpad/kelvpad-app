@@ -123,3 +123,4 @@ by section 5(a) of the GNU General Public License version 3.
 - Added fonts Anton and Oswald (SIL Open Font License 1.1) from github.com/google/fonts, with their licenses, in
   `kelvpad-home/third_party/fonts/`.
 - Plan: the owner approved the list layout; the kick may come back later as the host kicking the floating console.
+- List layout: camera moved in close; the host fills the right side from the waist up (owner's call); console floats next to the selected name.

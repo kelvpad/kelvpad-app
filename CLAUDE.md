@@ -70,6 +70,8 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   menus (the owner showed a stylish RPG command menu and a fighting-game main menu as mood references), but
   Kelvpad's own layout, colors and open-licensed fonts (Anton, Oswald: SIL OFL, in `third_party/fonts/`); never
   copy another game's art, fonts or layout exactly. The pedestal layout (`pedestals.tscn`) is kept as a backup.
+  - Framing (owner's call, 2026-12-22): the host is close to the camera, filling the right side from about the
+    waist up, turned three-quarters toward the list; the selected console floats small next to the selected name.
   - Owner likes this layout (2026-12-22). Later: bring the kick back here, with the host kicking the floating
     console beside him when you open it (fast, about a second, a tap skips it), once the real fighter exists.
 - Vision (draft, still evolving; the owner will try different looks):

@@ -6,10 +6,11 @@ extends Node3D
 
 signal system_selected(system_key: String)
 
-const HOST_POS := Vector3(1.25, 0, 0)
-const CAMERA_POS := Vector3(0.15, 1.45, 3.4)
-const CAMERA_LOOK := Vector3(0.45, 1.15, 0.0)
-const CONSOLE_POS := Vector3(0.05, 1.05, 0.6)
+const HOST_POS := Vector3(0.95, 0, 0)
+# close and slightly low, so the host fills the right side from about the waist up
+const CAMERA_POS := Vector3(0.3, 1.32, 1.4)
+const CAMERA_LOOK := Vector3(0.5, 1.4, 0.0)
+const CONSOLE_POS := Vector3(0.1, 1.42, 0.5)
 
 var camera: Camera3D
 var host: KelvpadMannequinFighter
@@ -27,7 +28,7 @@ func _ready() -> void:
 	host = KelvpadMannequinFighter.new()
 	host.position = HOST_POS
 	add_child(host)
-	host.turn_to(-0.45)   # turned a little toward the list
+	host.turn_to(-0.95)   # turned toward the list, three-quarter view
 	showcase = Node3D.new()
 	showcase.position = CONSOLE_POS
 	showcase.rotation.x = 0.5   # tipped toward the camera so its top and screen show
@@ -75,7 +76,7 @@ func _build_world() -> void:
 	red_rim.omni_range = 4.0
 	add_child(red_rim)
 	camera = Camera3D.new()
-	camera.fov = 40.0
+	camera.fov = 42.0
 	camera.position = CAMERA_POS
 	add_child(camera)
 	camera.look_at(CAMERA_LOOK)
@@ -111,7 +112,7 @@ func _show_console(i: int) -> void:
 	# pop in
 	_console.scale = Vector3.ONE * 0.2
 	var tw := create_tween()
-	tw.tween_property(_console, "scale", Vector3.ONE * 0.42, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_console, "scale", Vector3.ONE * 0.16, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _process(delta: float) -> void:
@@ -137,8 +138,8 @@ func _on_activated(i: int) -> void:
 	_opening = true
 	_open_key = String(KelvpadSystems.LIST[i]["key"])
 	var tw := create_tween()
-	tw.tween_property(_console, "scale", Vector3.ONE * 0.52, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_console, "scale", Vector3.ONE * 0.42, 0.1)
+	tw.tween_property(_console, "scale", Vector3.ONE * 0.2, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_console, "scale", Vector3.ONE * 0.16, 0.1)
 	tw.parallel().tween_property(flash, "color:a", 1.0, 0.2)
 	tw.tween_callback(_finish_open)
 
