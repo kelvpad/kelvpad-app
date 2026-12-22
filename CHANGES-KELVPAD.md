@@ -90,3 +90,7 @@ by section 5(a) of the GNU General Public License version 3.
 - LibretroDroid is compiled with `-include functional` (a missing include that newer NDKs no longer forgive).
 - Home screen plan: second fighter is a water fighter with a koi crest; fighters have no names; the wheel starts on
   the last console played.
+
+## 2026-12-21: plan wording
+
+- `CLAUDE.md`: cores list now says all 15 cores are built from source.

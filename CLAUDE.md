@@ -27,7 +27,7 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
 
 - Shipped: fceumm (NES), Gambatte (GB/GBC), mGBA (GBA), PCSX ReARMed (PS1), Stella (Atari 2600),
   ProSystem (Atari 7800), Handy (Lynx), Beetle PCE Fast, Beetle NGP, Beetle WonderSwan,
-  Mupen64Plus-Next (N64), PPSSPP (PSP), melonDS and DeSmuME (DS), bsnes (SNES, still to be built from source).
+  Mupen64Plus-Next (N64), PPSSPP (PSP), melonDS and DeSmuME (DS), bsnes (SNES). All 15 are built from source.
 - Never ship non-commercial cores: Snes9x, Genesis Plus GX, PicoDrive, MAME 2003-Plus, FBNeo. They are excluded
   in `lemuroid-app/build.gradle.kts` packaging.
 - Never add a core without checking its license file and asking the owner.
