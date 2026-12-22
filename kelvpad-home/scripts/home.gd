@@ -1,9 +1,10 @@
 # Kelvpad living home screen: an open white void with the consoles on glowing pedestals in the back.
 # Copyright (C) 2026 Maplehaven Studio. GPL v3 (see COPYING).
 #
-# Tap a console: the fighter runs up to it, the console lifts off its pedestal and flies into the screen,
-# and the app opens that console's games. (The kick was taken out on 2026-12-22, owner's call.)
-# Tap or drag on the floor to run around the space. A tap while he runs skips straight to the games.
+# Tap a console: it opens right away (it lifts off its pedestal and flies into the screen, then the app opens
+# its games). The fighter is optional fun: tap or drag on the floor and he runs there, tap him and he throws a
+# jab-cross; walking him up to a console moves the camera in over his shoulder. (Owner's calls, 2026-12-22:
+# no kick, and opening a console never waits for the fighter.)
 # On a computer: arrow keys pick a console, Enter goes.
 extends Node3D
 
@@ -30,7 +31,7 @@ const TAP_MAX_TIME := 0.3
 const PICK_RADIUS_PX := 120.0
 
 var camera: Camera3D
-var fighter: KelvpadStandInFighter
+var fighter: KelvpadMannequinFighter
 var consoles: Array[KelvpadConsoleModel] = []
 var pedestals: Array[Vector3] = []
 var _pedestal_rings: Array[StandardMaterial3D] = []
@@ -60,8 +61,8 @@ var _launch_key := ""
 func _ready() -> void:
 	_build_world()
 	_build_pedestals()
-	fighter = KelvpadStandInFighter.new()
-	fighter.scale = Vector3.ONE * 1.3
+	fighter = KelvpadMannequinFighter.new()
+	fighter.scale = Vector3.ONE * 1.5
 	fighter.position = FIGHTER_START
 	add_child(fighter)
 	fighter.turn_to(0.0)  # face the camera
@@ -224,7 +225,16 @@ func run_to(p: Vector3) -> void:
 	_moving = true
 
 
-## Run up to a console and open it.
+## Open a console right away: the fighter turns to watch it fly into the screen.
+func open_console(i: int) -> void:
+	if _launching:
+		return
+	_moving = false
+	_goal_console = -1
+	_start_open(i)
+
+
+## Walk the fighter up to a console (used by tests; tapping a console opens it right away instead).
 func go_to_console(i: int) -> void:
 	if _launching:
 		return
@@ -258,7 +268,7 @@ func _update_fighter(delta: float) -> void:
 	var step := minf(dist, RUN_SPEED * delta)
 	fighter.position += to / dist * step
 	fighter.turn_to(atan2(to.x, to.z))
-	fighter.set_walk(clampf(dist * 2.0, 0.4, 1.0))
+	fighter.set_walk(clampf(dist / 2.5, 0.3, 1.0))
 
 
 func _update_consoles() -> void:
@@ -348,6 +358,13 @@ func _floor_point(screen_pos: Vector2) -> Variant:
 	return from + dir * t
 
 
+func _hits_fighter(screen_pos: Vector2) -> bool:
+	var chest := fighter.global_position + Vector3(0, 1.4, 0)
+	if camera.is_position_behind(chest):
+		return false
+	return camera.unproject_position(chest).distance_to(screen_pos) < 90.0
+
+
 func _pick_console(screen_pos: Vector2) -> int:
 	var best := -1
 	var best_d := PICK_RADIUS_PX
@@ -385,7 +402,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not _dragged and moved < TAP_MAX_MOVE and _time - _press_time < TAP_MAX_TIME:
 				var i := _pick_console(event.position)
 				if i >= 0:
-					go_to_console(i)
+					open_console(i)
+				elif _hits_fighter(event.position):
+					fighter.play_combo()
 				else:
 					var p: Variant = _floor_point(event.position)
 					if p != null:
@@ -405,7 +424,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_keyboard_pick = mini(consoles.size() - 1, _keyboard_pick + 1)
 			KEY_ENTER, KEY_SPACE:
 				if _keyboard_pick >= 0:
-					go_to_console(_keyboard_pick)
+					open_console(_keyboard_pick)
 
 
 func _start_open(i: int) -> void:

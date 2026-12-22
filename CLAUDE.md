@@ -59,8 +59,8 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
 
 - A 3D home screen built in Godot 4 (MIT), embedded with the Godot Android library (`GodotFragment`).
 - Original stylized 3D consoles on pedestals. An original draconic martial artist (navy gi, dragon crest, scale
-  shoulder armor, red sash) idles in a breathing stance and runs to the console you pick; the console lifts off
-  its pedestal and flies into the screen, opening that system's game list. The kick was taken out on 2026-12-22
+  shoulder armor, red sash, silver streak in his hair; concept art approved 2026-12-22) hangs out in the space;
+  the console you tap lifts off its pedestal and flies into the screen, opening that system's game list. The kick was taken out on 2026-12-22
   (owner's call: it felt boring); the home screen direction is being rethought. Code: `kelvpad-home/` (Godot 4.8).
 - Vision (draft, still evolving; the owner will try different looks):
   - Setting: an endless white void, no walls, no horizon line, soft even light, like the empty white
@@ -69,8 +69,13 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   - Layout (owner's choice, 2026-12-22, replaces the wheel): the consoles stand on glowing navy pedestals in an
     arc at the back of the void, like a small open space. One console per system the app plays (14), each with
     its own shape: Game Boy and Game Boy Color, the two Neo Geo Pockets and the two WonderSwans share one each.
-  - Tap a console and the fighter runs up to it and the console opens. Tap or drag on the floor to run around. The open
-    floor in front is where the menu fight happens. A tap while he runs skips straight to the games.
+  - Tapping a console opens it right away (owner's call, 2026-12-22): it lifts off its pedestal and flies into
+    the screen in about half a second. The fighter never slows that down; he is optional fun on top: tap or drag
+    on the floor and he runs there, tap him and he throws a jab-cross. The open floor in front is where the menu
+    fight happens.
+  - Placeholder fighter until the real one exists: Quaternius's CC0 mannequin with its animations
+    (`kelvpad-home/third_party/quaternius-ual/`), tinted navy. Before paying for or building the real fighter,
+    the owner tests this screen on his phone and with a few people.
   - Camera: wide and high in the open space (room to fight). As he walks up to a console it moves in over his
     shoulder, so the console and its name fill the screen; walking away widens it again. Over the shoulder, not
     first person, so the fighter stays in view (owner to confirm).

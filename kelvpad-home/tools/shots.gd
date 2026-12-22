@@ -9,8 +9,7 @@ var t := 0.0
 var out := ""
 var film := false
 var frame := 0
-var shots := {0.9: "wide", 2.3: "near_gb", 3.3: "running", 4.1: "close", 4.4: "kick", 4.6: "dragon",
-		4.8: "impact", 5.6: "back_wide"}
+var shots := {0.9: "idle", 1.6: "running", 2.6: "punch", 3.9: "opening", 4.15: "flying"}
 var done := {}
 
 func _initialize() -> void:
@@ -32,10 +31,13 @@ func _process(_delta: float) -> bool:
 	t += 1.0 / 30.0
 	if t > 1.0 and not done.has("run"):
 		done["run"] = true
-		home.run_to(home.stand_spot(5) + Vector3(0, 0, 0.6))  # like dragging him up close to the Game Boy
-	if t > 2.6 and not done.has("pick"):
-		done["pick"] = true
-		home.go_to_console(3)  # like tapping the PS1 console
+		home.run_to(Vector3(-2.5, 0, 0.5))  # like dragging him across the floor
+	if t > 2.3 and not done.has("punch"):
+		done["punch"] = true
+		home.fighter.play_combo()  # like tapping him
+	if t > 3.6 and not done.has("open"):
+		done["open"] = true
+		home.open_console(3)  # like tapping the PS1 console: opens right away
 	if film:
 		_save("f%04d.png" % frame)
 		frame += 1
@@ -44,4 +46,4 @@ func _process(_delta: float) -> bool:
 			if t >= k and not done.has(k):
 				done[k] = true
 				_save("%s.png" % shots[k])
-	return t > 6.0
+	return t > 5.0

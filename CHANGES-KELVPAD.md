@@ -111,3 +111,8 @@ by section 5(a) of the GNU General Public License version 3.
   over the fighter's shoulder as he walks up to a console and pulls back wide when he walks away.
 - Home screen: the kick and the fire dragon effect are taken out (owner's call). Reaching a console now lifts it off
   its pedestal and flies it into the screen before its games open. Removed `fire_fx.gd` and `flame_ribbon.gd`.
+- Home screen: tapping a console now opens it right away (owner's call); the fighter is optional fun (tap or drag
+  the floor to run, tap him for a jab-cross).
+- Placeholder fighter replaced by a mannequin with real animations: Quaternius, Universal Animation Library
+  (Standard), CC0 1.0, copied from the CC0 mirror github.com/J-Ponzo/gltf-universal-animation-library into
+  `kelvpad-home/third_party/quaternius-ual/` with its license. The capsule stand-in script is removed.
