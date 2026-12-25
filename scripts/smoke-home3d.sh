@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tries the 3D home screen test app on a running emulator: does it draw, does tapping a console open its
 # games, and does Back return to the 3D screen?  Usage: scripts/smoke-home3d.sh <apk>
-set -uo pipefail
+set -u  # no pipefail: "adb logcat | grep -q" stops adb early on a match, which is fine
 PKG=site.kelvpad.app.debug
 ACT=com.swordfish.lemuroid.app.mobile.feature.home3d.Home3DActivity
 mkdir -p smoke
