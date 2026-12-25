@@ -14,6 +14,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         applicationId = "site.kelvpad.app"
+
+        // Smaller test builds: -PkelvpadAbis=arm64-v8a
+        (project.findProperty("kelvpadAbis") as String?)?.let { ndk.abiFilters.addAll(it.split(",")) }
     }
     flavorDimensions += listOf("opensource", "cores")
 
@@ -81,6 +84,8 @@ android {
                     "**/libsnes9x_libretro_android.so",
                 )
         }
+        // Godot and other native libraries each bring a copy.
+        jniLibs.pickFirsts += "**/libc++_shared.so"
         resources {
             excludes += setOf("META-INF/DEPENDENCIES", "META-INF/library_release.kotlin_module")
         }
@@ -216,6 +221,9 @@ dependencies {
     implementation(deps.libs.composeSettings.memoryStorage)
 
     implementation(deps.libs.libretrodroid)
+
+    // Kelvpad 3D home screen, debug builds only while it is being tested (MIT license).
+    debugImplementation("org.godotengine:godot:4.8.0.stable")
 
     // Uncomment this when using a local aar file.
     // implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar", "*.aar"))))

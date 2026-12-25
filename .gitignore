@@ -19,3 +19,4 @@ local.properties
 release.jks
 kelvpad-cores/src/main/jniLibs/
 build/cores-src/
+lemuroid-app/src/debug/assets/kelvpad-home.pck

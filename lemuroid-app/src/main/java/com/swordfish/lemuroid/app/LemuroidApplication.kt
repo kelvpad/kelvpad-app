@@ -8,8 +8,10 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.google.android.material.color.DynamicColors
 import com.swordfish.lemuroid.app.shared.covers.CoverUtils
+import com.swordfish.lemuroid.app.shared.startup.DebugInitializer
 import com.swordfish.lemuroid.app.shared.startup.GameProcessInitializer
 import com.swordfish.lemuroid.app.shared.startup.MainProcessInitializer
+import com.swordfish.lemuroid.app.utils.android.isHome3DProcess
 import com.swordfish.lemuroid.app.utils.android.isMainProcess
 import com.swordfish.lemuroid.ext.feature.context.ContextHandler
 import com.swordfish.lemuroid.lib.injection.HasWorkerInjector
@@ -27,10 +29,11 @@ class LemuroidApplication : DaggerApplication(), HasWorkerInjector, ImageLoaderF
         super.onCreate()
 
         val initializeComponent =
-            if (isMainProcess()) {
-                MainProcessInitializer::class.java
-            } else {
-                GameProcessInitializer::class.java
+            when {
+                isMainProcess() -> MainProcessInitializer::class.java
+                // Kelvpad: the 3D home screen is not a game, so it must not take the game process lock.
+                isHome3DProcess() -> DebugInitializer::class.java
+                else -> GameProcessInitializer::class.java
             }
 
         AppInitializer.getInstance(this).initializeComponent(initializeComponent)

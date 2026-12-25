@@ -124,3 +124,15 @@ by section 5(a) of the GNU General Public License version 3.
   `kelvpad-home/third_party/fonts/`.
 - Plan: the owner approved the list layout; the kick may come back later as the host kicking the floating console.
 - List layout: camera moved in close; the host fills the right side from the waist up (owner's call); console floats next to the selected name.
+
+## 2026-12-25: 3D home screen in a test app (branch `test-3d-home`)
+
+- Debug builds get a second app icon, "Kelvpad 3D test", that shows the Godot list home screen with the mannequin
+  (`lemuroid-app/src/debug/.../home3d/`). The normal app icon and the release build are unchanged by it.
+- New library, debug builds only: `org.godotengine:godot:4.8.0.stable` (MIT).
+- `MainActivity.kt` can be asked to open one console's games; Back then returns to the 3D screen.
+- `LemuroidApplication.kt`: the 3D screen runs in its own process and does not take the game process lock.
+- `perf_meter.gd`: speed meter for test builds. Tap it to add more fighters and see what a phone can handle.
+- `scripts/export-home.sh` packs the Godot project into the app; `.github/workflows/home3d-test.yml` builds the test
+  app for phones and tries it on an emulator (`scripts/smoke-home3d.sh`).
+- Known limits: needs Android 7 or newer; "Game Boy" opens only the Game Boy list, not Game Boy Color.

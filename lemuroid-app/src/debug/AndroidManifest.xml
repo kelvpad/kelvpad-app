@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kelvpad test build only: the Godot 3D home screen as a second app icon. Not part of the release build. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Godot needs Android 7 (API 24); the app itself still supports API 23. Home3DActivity checks this. -->
+    <uses-sdk tools:overrideLibrary="org.godotengine.godot" />
+
+    <application>
+        <!-- Own process: a crash here cannot take the app down, and Godot allows one instance per process. -->
+        <activity
+            android:name="com.swordfish.lemuroid.app.mobile.feature.home3d.Home3DActivity"
+            android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
+            android:exported="true"
+            android:icon="@mipmap/lemuroid_launcher"
+            android:label="Kelvpad 3D test"
+            android:process=":home3d"
+            android:screenOrientation="userLandscape"
+            android:taskAffinity="site.kelvpad.home3d"
+            android:theme="@style/LemuroidMaterialTheme.Game">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

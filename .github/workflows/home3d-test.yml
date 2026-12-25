@@ -1,0 +1,121 @@
+name: 3D home screen test app
+
+on:
+  push:
+    branches: [ test-3d-home ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    name: Build the test app and try it on an emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Install Android NDK r28 or newer
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          NDK_PKG=$("$SDKM" --list 2>/dev/null | grep -oE 'ndk;28\.[0-9.]+' | sort -V | tail -1)
+          yes | "$SDKM" --install "$NDK_PKG" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${NDK_PKG#ndk;}" >> "$GITHUB_ENV"
+
+      - name: Restore built cores
+        id: cores-cache
+        uses: actions/cache@v4
+        with:
+          path: kelvpad-cores/src/main/jniLibs
+          key: kelvpad-cores-${{ hashFiles('cores/cores.lock', 'scripts/build-cores.sh', 'cores/patches/**') }}
+
+      # Branches cannot share caches, so take the cores out of the last good kelvpad-setup app instead of
+      # building them again. If that is not possible, build them from source.
+      - name: Get the cores
+        if: steps.cores-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT=kelvpad-cores/src/main/jniLibs
+          RUN=$(gh run list --workflow kelvpad-build.yml --branch kelvpad-setup --status success --limit 1 --json databaseId --jq '.[0].databaseId' || true)
+          if [ -n "$RUN" ] && gh run download "$RUN" --name kelvpad-build --dir "$RUNNER_TEMP/last"; then
+            APK=$(find "$RUNNER_TEMP/last" -name '*.apk' | head -1)
+            mkdir -p "$RUNNER_TEMP/apk" "$OUT"
+            unzip -q -o "$APK" 'lib/*_libretro_android.so' -d "$RUNNER_TEMP/apk"
+            cp -r "$RUNNER_TEMP/apk/lib/." "$OUT/"
+            cp "$(find "$RUNNER_TEMP/last" -name BUILT_FROM.txt | head -1)" "$OUT/"
+            rm -rf "$RUNNER_TEMP/last" "$RUNNER_TEMP/apk"
+          else
+            ./scripts/build-cores.sh
+          fi
+          find "$OUT" -name '*.so' | sort
+
+      - name: Pack the Godot home screen
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          ./scripts/export-home.sh "$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" > pack.log 2>&1 || { cat pack.log; exit 1; }
+          if grep -q "SCRIPT ERROR" pack.log; then cat pack.log; exit 1; fi
+          tail -1 pack.log
+
+      - name: Build the emulator app
+        run: |
+          chmod +x gradlew
+          ./gradlew :lemuroid-app:assembleFreeBundleDebug -PkelvpadAbis=x86_64 --stacktrace
+          mkdir -p out && mv lemuroid-app/build/outputs/apk/freeBundle/debug/*.apk "$RUNNER_TEMP/emulator.apk"
+
+      - name: Build the phone app
+        run: |
+          ./gradlew :lemuroid-app:assembleFreeBundleDebug -PkelvpadAbis=arm64-v8a --stacktrace
+          mv lemuroid-app/build/outputs/apk/freeBundle/debug/*.apk out/kelvpad-3d-test.apk
+          ls -l out
+          unzip -l out/kelvpad-3d-test.apk | grep -E 'lib/|kelvpad-home.pck'
+
+      # Uploaded before the emulator run, so a problem with the emulator itself does not lose the app.
+      - name: Upload the phone app
+        uses: actions/upload-artifact@v4
+        with:
+          name: kelvpad-3d-test
+          path: out/kelvpad-3d-test.apk
+
+      - name: Check native library 16 KB alignment
+        run: |
+          mkdir -p apk && unzip -q -o out/kelvpad-3d-test.apk 'lib/*' -d apk
+          READELF=$(ls $ANDROID_HOME/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf | tail -1)
+          python3 scripts/check-16kb.py "$READELF" apk/lib/arm64-v8a/*.so || echo "Some libraries fail the 16 KB rules (see table)."
+          rm -rf apk
+
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Try it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/smoke-home3d.sh "$RUNNER_TEMP/emulator.apk"
+
+      - name: Upload emulator pictures and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-check
+          path: smoke/

@@ -1,0 +1,64 @@
+/*
+ * Kelvpad 3D home screen, test build.
+ * Copyright (C) 2026 Maplehaven Studio. GPL v3 (see COPYING).
+ */
+package com.swordfish.lemuroid.app.mobile.feature.home3d;
+
+import android.os.Build;
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Toast;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.godotengine.godot.Godot;
+import org.godotengine.godot.GodotActivity;
+import org.godotengine.godot.plugin.GodotPlugin;
+
+/**
+ * Shows the Godot home screen (kelvpad-home), packed into the app's assets by scripts/export-home.sh.
+ * Written in Java because Godot is compiled with a newer Kotlin than this app.
+ */
+public class Home3DActivity extends GodotActivity {
+    private static final String PACK = "kelvpad-home.pck";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !hasPack()) {
+            Log.e("KelvpadHome3D", "3D home screen not available on this phone or build");
+            Toast.makeText(getApplicationContext(), "The 3D home screen is not available here", Toast.LENGTH_LONG)
+                    .show();
+            // GodotActivity must not start the engine, but Android still needs a normal exit.
+            finishAndRemoveTask();
+            android.os.Process.killProcess(android.os.Process.myPid());
+            return;
+        }
+        super.onCreate(savedInstanceState);
+    }
+
+    private boolean hasPack() {
+        try (InputStream ignored = getAssets().open(PACK)) {
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    @Override
+    public List<String> getCommandLine() {
+        List<String> args = new ArrayList<>(super.getCommandLine());
+        args.add("--main-pack");
+        args.add("res://" + PACK);
+        return args;
+    }
+
+    @Override
+    public Set<GodotPlugin> getHostPlugins(Godot engine) {
+        Set<GodotPlugin> plugins = new HashSet<>();
+        plugins.add(new KelvpadBridge(engine));
+        return plugins;
+    }
+}

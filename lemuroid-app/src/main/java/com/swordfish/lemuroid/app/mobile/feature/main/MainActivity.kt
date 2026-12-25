@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -18,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -347,6 +349,26 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 }
             }
 
+            // Kelvpad: opened from the 3D home screen. Show that console's games; Back returns to the 3D screen.
+            val systemToOpen =
+                remember {
+                    val name = intent.getStringExtra(EXTRA_OPEN_SYSTEM)
+                    MetaSystemID.values().firstOrNull { it.name == name }
+                }
+
+            if (systemToOpen != null) {
+                val systemOpened = rememberSaveable { mutableStateOf(false) }
+
+                LaunchedEffect(Unit) {
+                    if (!systemOpened.value) {
+                        systemOpened.value = true
+                        navController.navigate("systems/${systemToOpen.name}")
+                    }
+                }
+
+                BackHandler(enabled = currentRoute == MainRoute.SYSTEM_GAMES) { finish() }
+            }
+
             MainGameContextActions(
                 selectedGameState = selectedGameState,
                 shortcutSupported = gameInteractor.supportShortcuts(),
@@ -405,6 +427,10 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 }
             }
         }
+    }
+
+    companion object {
+        const val EXTRA_OPEN_SYSTEM = "site.kelvpad.app.OPEN_SYSTEM"
     }
 
     @dagger.Module
