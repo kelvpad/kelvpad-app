@@ -55,6 +55,31 @@ public class KelvpadBridge extends GodotPlugin {
         return activity == null ? "" : prefs(activity).getString(LAST, "");
     }
 
+    /** Facts for the test results page, as JSON. Stays on the phone unless the user presses Share. */
+    @UsedByGodot
+    public String phoneInfo() {
+        Activity activity = getActivity();
+        return activity == null ? "{}" : PhoneInfo.toJson(activity);
+    }
+
+    /** Opens Android's share menu; the user picks where the text goes. */
+    @UsedByGodot
+    public void shareText(String text) {
+        Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+        Log.i("KelvpadHome3D", "shareText " + text.length());
+        runOnUiThread(
+                () -> {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_SUBJECT, "Kelvpad phone test");
+                    send.putExtra(Intent.EXTRA_TEXT, text);
+                    activity.startActivity(Intent.createChooser(send, "Share test results"));
+                });
+    }
+
     private static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }

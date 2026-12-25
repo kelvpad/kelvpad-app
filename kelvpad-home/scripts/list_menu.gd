@@ -42,9 +42,10 @@ func _ready() -> void:
 	wheel.jump_to(maxi(wheel.last_played, 0))
 	_show_console(wheel.selected())
 	if OS.has_feature("kelvpad_test"):
-		var meter := KelvpadPerfMeter.new()
-		meter.host_position = HOST_POS
-		add_child(meter)
+		var phone_test := KelvpadPhoneTest.new()
+		phone_test.host = host
+		phone_test.host_position = HOST_POS
+		add_child(phone_test)
 
 
 func _build_world() -> void:

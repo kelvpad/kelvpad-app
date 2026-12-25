@@ -132,7 +132,9 @@ by section 5(a) of the GNU General Public License version 3.
 - New library, debug builds only: `org.godotengine:godot:4.8.0.stable` (MIT).
 - `MainActivity.kt` can be asked to open one console's games; Back then returns to the 3D screen.
 - `LemuroidApplication.kt`: the 3D screen runs in its own process and does not take the game process lock.
-- `perf_meter.gd`: speed meter for test builds. Tap it to add more fighters and see what a phone can handle.
+- `phone_test.gd` (test builds only): a "Run test" button that adds fighters, switches costly effects off one at a
+  time, measures each step, and shows a results page with a Share button. `PhoneInfo.java` reads the phone model,
+  memory, heat, opening time and recent crashes of this app. Nothing is sent unless the user presses Share.
 - `scripts/export-home.sh` packs the Godot project into the app; `.github/workflows/home3d-test.yml` builds the test
   app for phones and tries it on an emulator (`scripts/smoke-home3d.sh`).
 - Known limits: needs Android 7 or newer; "Game Boy" opens only the Game Boy list, not Game Boy Color.

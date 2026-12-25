@@ -46,6 +46,29 @@ sleep 8
 show 3-back
 front | grep -q Home3DActivity || fail "Back did not return to the 3D screen: $(front)"
 adb shell pidof "$PKG:home3d" || fail "the 3D screen stopped running"
+
+# the test button: run the whole test, look at the results page, open the share menu
+XY=$(adb logcat -d | grep -m1 "run button at" | grep -oE "P: \([0-9.]+, [0-9.]+\), S: \([0-9.]+, [0-9.]+\)" | tr -d 'PS:(),')
+CANVAS_H=740
+read -r X Y BW BH <<< "$XY"
+at() { python3 -c "print(round(($1)*$H/$CANVAS_H))"; }
+echo "run button: $XY"
+for try in 1 2 3; do
+  adb shell input tap "$(at "$X+$BW/2")" "$(at "$Y+$BH/2")"
+  wait_log "KelvpadTest. 1 fighter:" 40 && break
+done
+show 4-testing
+wait_log "results page shown" 400 || fail "the test did not finish"
+sleep 5
+show 5-results
+adb logcat -d | grep "KelvpadReport" | sed 's/.*KelvpadReport/REPORT/'
+# Share is the first of the two buttons at the top right
+WC=$(python3 -c "print($W*$CANVAS_H/$H)")
+adb shell input tap "$(at "$WC-90-220-20-110")" "$(at "28+38")"
+wait_log "shareText" 40 || fail "Share did nothing"
+sleep 8
+show 6-share
+adb shell pidof "$PKG:home3d" || fail "the 3D screen stopped during the test"
 log
 if grep -qE "FATAL EXCEPTION|SCRIPT ERROR" smoke/logcat.txt; then fail "errors in the log"; fi
 grep "KelvpadPerf" smoke/logcat.txt | tail -5
