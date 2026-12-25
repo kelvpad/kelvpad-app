@@ -15,6 +15,7 @@ var _triangles_each := 0
 var _elapsed := 0.0
 var _frames := 0
 var _slowest := 0.0
+var _last_usec := 0
 
 
 func _ready() -> void:
@@ -60,15 +61,22 @@ func _next_level() -> void:
 	_button.text = "Measuring..."
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
+	# real clock: Godot shortens "delta" when frames are very slow, which would make the phone look faster
+	var now := Time.get_ticks_usec()
+	if _last_usec == 0:
+		_last_usec = now
+		return
+	var delta := (now - _last_usec) / 1000000.0
+	_last_usec = now
 	_elapsed += delta
 	_frames += 1
 	_slowest = maxf(_slowest, delta)
 	if _elapsed < 2.0:
 		return
 	var fighters := 1 + _extras.size()
-	var text := "%d FPS  (slowest frame %d ms)\n%d fighter%s, %s triangles\n%s, %s\nTap here to make it harder" % [
-		roundi(_frames / _elapsed), roundi(_slowest * 1000.0), fighters, "" if fighters == 1 else "s",
+	var text := "%.0f FPS  (slowest frame %d ms)\n%d fighter%s, %s triangles\n%s, %s\nTap here to make it harder" % [
+		_frames / _elapsed, roundi(_slowest * 1000.0), fighters, "" if fighters == 1 else "s",
 		String.num_int64(fighters * _triangles_each), RenderingServer.get_video_adapter_name(),
 		RenderingServer.get_current_rendering_method()]
 	_button.text = text
