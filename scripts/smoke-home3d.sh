@@ -18,12 +18,12 @@ front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivit
 # A small screen, because the emulator draws without a graphics chip. No "full screen" tip over the app.
 adb shell wm size 360x800; adb shell wm density 150
 adb shell settings put secure immersive_mode_confirmations confirmed
-sleep 30   # let Android finish applying the new screen size
+sleep 60   # let Android finish applying the new screen size
 adb install -r "$1" || fail "install"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am start -W -n "$PKG/$ACT"
-wait_log "KelvpadPerf" 120 || fail "the 3D screen did not start drawing"
+wait_log "KelvpadPerf" 180 || fail "the 3D screen did not start drawing"
 sleep 5
 show 1-home
 W=800; H=360

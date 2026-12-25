@@ -11,7 +11,9 @@ fun Context.isMainProcess(): Boolean {
 }
 
 fun Context.isHome3DProcess(): Boolean {
-    return retrieveProcessName(this) == "${this.packageName}:home3d"
+    // ":phoenix" is Godot's helper process that restarts the 3D screen.
+    val processName = retrieveProcessName(this)
+    return processName == "$packageName:home3d" || processName == "$packageName:phoenix"
 }
 
 private fun retrieveProcessName(context: Context): String? {

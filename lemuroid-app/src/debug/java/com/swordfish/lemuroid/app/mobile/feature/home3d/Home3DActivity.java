@@ -4,6 +4,7 @@
  */
 package com.swordfish.lemuroid.app.mobile.feature.home3d;
 
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -24,6 +25,7 @@ import org.godotengine.godot.plugin.GodotPlugin;
  */
 public class Home3DActivity extends GodotActivity {
     private static final String PACK = "kelvpad-home.pck";
+    private static boolean engineUsed = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +39,14 @@ public class Home3DActivity extends GodotActivity {
             return;
         }
         super.onCreate(savedInstanceState);
+        if (engineUsed) {
+            // Android rebuilt this window (a new wallpaper or theme can do that). Godot cannot start twice in one
+            // process, so start fresh in a new one instead of closing.
+            Log.i("KelvpadHome3D", "window rebuilt, restarting the 3D screen");
+            triggerRebirth(null, new Intent(this, Home3DActivity.class));
+            return;
+        }
+        engineUsed = true;
     }
 
     private boolean hasPack() {
