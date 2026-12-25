@@ -52,6 +52,8 @@ public class Home3DActivity extends GodotActivity {
         List<String> args = new ArrayList<>(super.getCommandLine());
         args.add("--main-pack");
         args.add("res://" + PACK);
+        // hides the status and navigation bars
+        args.add("--fullscreen");
         return args;
     }
 

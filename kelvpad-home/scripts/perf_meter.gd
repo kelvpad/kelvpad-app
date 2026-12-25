@@ -44,6 +44,12 @@ func _count_triangles(node: Node) -> int:
 	return indices / 3
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		print("[KelvpadTouch] %s at %s, screen %s" % ["down" if event.pressed else "up", event.position,
+			_button.get_viewport_rect().size])
+
+
 func _next_level() -> void:
 	_level = (_level + 1) % EXTRA_FIGHTERS.size()
 	for f in _extras:
