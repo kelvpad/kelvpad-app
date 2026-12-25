@@ -20,6 +20,8 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   logo, the app icon, both fighters and their 3D models, textures and animations, the 3D consoles, the menu art,
   effects art, music written for Kelvpad, the website and store art. See `ASSETS-LICENSE.md`.
 - Keep owned art in its own folders, list them in `ASSETS-LICENSE.md`, and never mix them into GPL code files.
+- Never commit or push the real fighters (`.blend`, `.glb`, textures, concept art, previews) to this repo: it is
+  public. Where to keep them (for example a private repo used at build time) is still to be decided; ask the owner.
 - Exceptions: CC0 or other outside sounds and art stay under their own licenses (we cannot claim them), and
   Lemuroid's original images and layouts stay GPL v3.
 
@@ -130,6 +132,19 @@ Full research and decisions: https://claude.ai/artifact/BHa8RgkPnB6D7fdMvLtvhN
   game's assets or fonts, even as placeholders: this repo is public.
 - 3D art pipeline: AI concept image, image-to-3D, cleanup in Blender, rig and animate in Mixamo, export `.glb`.
   Check each tool's license allows use in a commercial app.
+
+## The real fighter (status, 2026-12-25)
+
+- The owner is building the first fighter (him, fire) in Blender, in a separate Claude chat on his Mac. The files and
+  a `HANDOFF.md` are in his fighter folder on that Mac. The owner sends pictures for review; compare them closely
+  with his concept art before calling anything done, and write his next prompt for the Blender chat.
+- Approved and locked: body, face, eyes, eyebrows and hair shape (version 12).
+- Next: the gi (top, collar, tunic flaps, pants; about 10,000 triangles or less).
+- Then: shoulder armor, sash, arm wraps, boots, forearm scales. Then textures (skin, frown lines, eye shadows, cheek
+  scales, dragon crest, fabric, hair strands and shine). Then remove hidden skin, animate an idle stance and a
+  jab-cross, and export a `.glb` for Godot 4.8.
+- About 41,000 triangles before the gi. 30,000 is a goal, not a limit; the owner's phone decides.
+- When the `.glb` arrives he replaces the mannequin (same calls as `mannequin_fighter.gd`), without being committed.
 
 ## Working style
 

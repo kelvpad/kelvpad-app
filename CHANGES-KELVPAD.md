@@ -124,3 +124,7 @@ by section 5(a) of the GNU General Public License version 3.
   `kelvpad-home/third_party/fonts/`.
 - Plan: the owner approved the list layout; the kick may come back later as the host kicking the floating console.
 - List layout: camera moved in close; the host fills the right side from the waist up (owner's call); console floats next to the selected name.
+
+## 2026-12-25: fighter notes
+
+- `CLAUDE.md`: added the rule that the real fighters are never committed to this public repo, and where the fighter stands.
