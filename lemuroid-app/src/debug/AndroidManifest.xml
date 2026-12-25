@@ -10,7 +10,7 @@
         <!-- Own process: a crash here cannot take the app down, and Godot allows one instance per process. -->
         <activity
             android:name="com.swordfish.lemuroid.app.mobile.feature.home3d.Home3DActivity"
-            android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|mnc|colorMode|density|fontScale|fontWeightAdjustment|keyboard|layoutDirection|locale|mcc|navigation|smallestScreenSize|touchscreen|uiMode"
             android:exported="true"
             android:icon="@mipmap/lemuroid_launcher"
             android:label="Kelvpad 3D test"

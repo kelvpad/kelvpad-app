@@ -10,7 +10,7 @@ log() { adb logcat -d > smoke/logcat.txt; }
 show() { adb exec-out screencap -p > "smoke/$1.png"; echo "PICTURE $1"
   python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((800,800));b=io.BytesIO();i.save(b,'JPEG',quality=60);print('IMG64 '+base64.b64encode(b.getvalue()).decode())" "smoke/$1.png"; }
 fail() { echo "FAILED: $1"; log; show failed; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp"
-  grep -v StrictMode smoke/logcat.txt | grep -E "godot|Godot|KelvpadHome3D|AndroidRuntime|FATAL|DEBUG  " | tail -80; exit 1; }
+  grep -v StrictMode smoke/logcat.txt | grep -E "godot|Godot|KelvpadHome3D|AndroidRuntime|FATAL|onfig changes|elaunch|DEBUG  " | tail -80; exit 1; }
 wait_log() { # text seconds
   for _ in $(seq "$2"); do adb logcat -d | grep -q "$1" && return 0; sleep 1; done; return 1; }
 front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"; }
@@ -18,6 +18,7 @@ front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivit
 # A small screen, because the emulator draws without a graphics chip. No "full screen" tip over the app.
 adb shell wm size 540x1200; adb shell wm density 220
 adb shell settings put secure immersive_mode_confirmations confirmed
+sleep 30   # let Android finish applying the new screen size
 adb install -r "$1" || fail "install"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
