@@ -153,6 +153,13 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     mutableStateOf<Game?>(null)
                 }
 
+            // Kelvpad: the console picked on the 3D home screen, if the app was opened from there.
+            val systemToOpen =
+                remember {
+                    val name = intent.getStringExtra(EXTRA_OPEN_SYSTEM)
+                    MetaSystemID.values().firstOrNull { it.name == name }
+                }
+
             val onGameLongClick = { game: Game ->
                 selectedGameState.value = game
             }
@@ -249,6 +256,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     }
                     composable(MainRoute.SYSTEM_GAMES) { entry ->
                         val metaSystemId = entry.arguments?.getString("metaSystemId")
+                        // Kelvpad: Back returns to the 3D home screen. Inside this screen, so it goes before the menu's.
+                        BackHandler(enabled = systemToOpen != null && metaSystemId == systemToOpen.name) { finish() }
                         GamesScreen(
                             modifier = Modifier.padding(padding),
                             viewModel =
@@ -349,13 +358,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 }
             }
 
-            // Kelvpad: opened from the 3D home screen. Show that console's games; Back returns to the 3D screen.
-            val systemToOpen =
-                remember {
-                    val name = intent.getStringExtra(EXTRA_OPEN_SYSTEM)
-                    MetaSystemID.values().firstOrNull { it.name == name }
-                }
-
+            // Kelvpad: opened from the 3D home screen, so go straight to that console's games.
             if (systemToOpen != null) {
                 val systemOpened = rememberSaveable { mutableStateOf(false) }
 
@@ -365,8 +368,6 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                         navController.navigate("systems/${systemToOpen.name}")
                     }
                 }
-
-                BackHandler(enabled = currentRoute == MainRoute.SYSTEM_GAMES) { finish() }
             }
 
             MainGameContextActions(
