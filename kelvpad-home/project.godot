@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.8", "Mobile")
 [display]
 window/size/viewport_width=1600
 window/size/viewport_height=740
+window/size/mode.android=3
 window/handheld/orientation=0
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"

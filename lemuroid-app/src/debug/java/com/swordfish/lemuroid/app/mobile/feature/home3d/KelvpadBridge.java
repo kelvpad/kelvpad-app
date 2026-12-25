@@ -26,7 +26,8 @@ public class KelvpadBridge extends GodotPlugin {
 
     @Override
     public String getPluginName() {
-        return "KelvpadBridge";
+        // Not "KelvpadBridge": that is the script's class name in Godot, and the two would clash.
+        return "KelvpadApp";
     }
 
     /** Opens the game list for a KelvpadSystems key. */
