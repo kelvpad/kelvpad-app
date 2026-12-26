@@ -5,7 +5,7 @@ extends Node
 
 const MUSIC := "res://audio/menu_music.ogg"     # without the file there is simply no music
 const QUIET := -60.0
-const MUSIC_DB := -9.0
+const MUSIC_DB := -14.0
 const TICK_GAP_MS := 55                        # a fast spin ticks softly instead of rattling
 
 var _click := _player(preload("res://audio/click.wav"))

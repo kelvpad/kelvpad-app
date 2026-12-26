@@ -183,3 +183,5 @@ by section 5(a) of the GNU General Public License version 3.
 
 - `menu.gd`: every console floats with its lowest point on the same line, and the ring lies flat on the floor below it, so
   the ring no longer cuts through any of the 14 consoles and no console touches its name.
+- Menu music: softer mix (calmer drums and bass, less sharpness), quieter on the menu, and new vocal harmony: a soft choir
+  and a second voice under the melody. All voices are made in code; no recordings.
