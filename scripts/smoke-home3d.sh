@@ -25,7 +25,8 @@ sleep 60   # let Android finish applying the new screen size
 adb install -r "$1" || fail "install"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
-adb shell am start -W -n "$PKG/$ACT"
+adb shell am start -n "$PKG/$ACT"
+for t in 1 2 3; do sleep 3; show "0-opening-$t"; done
 wait_log "KelvpadPerf" 180 || fail "the 3D screen did not start drawing"
 sleep 5
 show 1-home

@@ -138,3 +138,6 @@ by section 5(a) of the GNU General Public License version 3.
 - `scripts/export-home.sh` packs the Godot project into the app; `.github/workflows/home3d-test.yml` builds the test
   app for phones and tries it on an emulator (`scripts/smoke-home3d.sh`).
 - Known limits: needs Android 7 or newer; "Game Boy" opens only the Game Boy list, not Game Boy Color.
+- After the owner's first try on his phone: long console names split onto two lines when selected, so they never cover
+  the console (which now stands clear of the name on every screen shape); the Kelvpad logo replaces the Godot opening
+  picture; the game list stays sideways when it is opened from the 3D screen.

@@ -13,6 +13,9 @@ signal tapped_outside(screen_pos: Vector2)
 const ROW := 74.0             # distance between rows
 const SELECTED_GAP := 52.0    # extra space around the selected row
 const SIZE_SELECTED := 118
+const SIZE_TWO_LINES := 84    # selected names that are split onto two lines
+const TWO_LINES_GAP := 38.0   # and the extra space around them
+const MAX_TEXT_WIDTH := 240.0 # the selected name never gets wider, so the console beside it stays clear
 const SIZE_NEAR := 54
 const SIZE_FAR := 40
 const SLANT := -0.11          # rotation of the whole list (radians)
@@ -82,7 +85,11 @@ func _process(delta: float) -> void:
 
 func _row_offset(d: float) -> float:
 	var ad := absf(d)
-	return signf(d) * (ad * ROW + minf(ad, 1.0) * SELECTED_GAP)
+	# blend the extra space while scrolling from a short name to a long one
+	var low := clampi(int(floorf(scroll)), 0, items.size() - 1)
+	var high := mini(low + 1, items.size() - 1)
+	var tall := lerpf(float(items[low].has("lines")), float(items[high].has("lines")), clampf(scroll - low, 0.0, 1.0))
+	return signf(d) * (ad * ROW + minf(ad, 1.0) * (SELECTED_GAP + TWO_LINES_GAP * tall))
 
 
 func _row_size(d: float) -> float:
@@ -90,6 +97,21 @@ func _row_size(d: float) -> float:
 	if ad <= 1.0:
 		return lerpf(SIZE_SELECTED, SIZE_NEAR, ad)
 	return maxf(SIZE_FAR, SIZE_NEAR - (ad - 1.0) * 5.0)
+
+
+## The size of the big selected name: as large as fits, and smaller when it has two lines.
+func _selected_size(i: int) -> float:
+	var lines: Array = items[i].get("lines", [items[i]["name"]])
+	var most := float(SIZE_TWO_LINES if lines.size() > 1 else SIZE_SELECTED)
+	var widest := 1.0
+	for line in lines:
+		widest = maxf(widest, font.get_string_size(String(line).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x)
+	return minf(most, MAX_TEXT_WIDTH / widest * 100.0)
+
+
+## Where the red brush stroke ends at its widest, so the console can stand clear of it.
+func brush_right() -> float:
+	return size.x * 0.07 + MAX_TEXT_WIDTH + 96.0
 
 
 func _row_origin(d: float) -> Vector2:
@@ -118,35 +140,43 @@ func _draw() -> void:
 		var i: int = entry[1]
 		var d: float = entry[2]
 		var ad := absf(d)
-		var fs := int(_row_size(d))
-		var text := String(items[i]["name"]).to_upper()
+		var lines: Array = items[i].get("lines", [items[i]["name"]])
+		var first := String(lines[0]).to_upper()
+		var second := String(lines[1]).to_upper() if lines.size() > 1 else ""
+		var fs := int(lerpf(_selected_size(i), SIZE_NEAR, ad) if ad <= 1.0 else _row_size(d))
 		var sel := clampf(1.0 - ad * 1.6, 0.0, 1.0)
 		var alpha := clampf(1.0 - (ad - 1.0) * 0.24, 0.0, 1.0) if ad > 1.0 else 1.0
 		draw_set_transform_matrix(_row_xform(d))
-		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var w1 := font.get_string_size(first, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var w2 := font.get_string_size(second, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		# the second word stands beside the first in small names, and slides under it as the name grows
+		var fold := smoothstep(0.0, 1.0, sel) if second != "" else 0.0
+		var space := fs * (0.0 if String(items[i]["name"]).find(" ") < 0 else 0.22)
+		var at1 := Vector2(0, -fs * 0.62 * fold)
+		var at2 := Vector2(lerpf(w1 + space, 0.0, fold), fs * 0.42 * fold)
 		if sel > 0.01:
-			_draw_brush(w, fs, sel)
+			_draw_brush(lerpf(w1 + space + w2, maxf(w1, w2), fold) if second != "" else w1, at1.y - fs * 0.86,
+				at2.y + fs * 0.12 + 46.0, sel)
 		var col := ICE.lerp(WHITE, sel)
 		col.a = alpha * lerpf(0.78, 1.0, sel)
 		# a soft navy shadow keeps names readable on any background
-		draw_string(font, Vector2(4, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.03, 0.05, 0.14, 0.35 * col.a))
-		draw_string(font, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
-		if i == last_played and ad < 0.5:
-			draw_string(small_font, Vector2(w + 24, -fs * 0.55), "LAST PLAYED", HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
-					Color(1, 1, 1, 0.85))
+		var shadow := Color(0.03, 0.05, 0.14, 0.35 * col.a)
+		for part in [[first, at1], [second, at2]]:
+			if part[0] != "":
+				draw_string(font, part[1] + Vector2(4, 4), part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, shadow)
+				draw_string(font, part[1], part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 		if ad < 0.5:
 			var pulse := 0.65 + 0.35 * sin(_time * 4.0)
-			draw_string(small_font, Vector2(6, 40), "TAP TO PLAY  ›", HORIZONTAL_ALIGNMENT_LEFT, -1, 24,
+			var hint := "PLAY AGAIN  ›" if i == last_played else "TAP TO PLAY  ›"
+			draw_string(small_font, Vector2(6, at2.y + 40), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 24,
 					Color(1, 1, 1, pulse * (1.0 - ad * 2.0)))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _draw_brush(text_w: float, fs: int, amount: float) -> void:
+func _draw_brush(text_w: float, top: float, bottom: float, amount: float) -> void:
 	# a red paint stroke behind the selected name, with rough edges
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1000 + _brush_seed
-	var top := -fs * 0.86
-	var bottom := fs * 0.12 + 46.0
 	var left := -34.0
 	var right := text_w + 70.0
 	var pts := PackedVector2Array()
@@ -180,6 +210,8 @@ func _row_at(screen_pos: Vector2) -> int:
 			continue
 		var local := _row_xform(d).affine_inverse() * screen_pos
 		var fs := _row_size(d)
+		if absf(d) < 0.5 and items[i].has("lines"):
+			fs *= 1.35      # two lines are taller
 		if local.y > -fs * 0.9 and local.y < fs * 0.25 + 10.0 and local.x > -40.0 and local.x < size.x * 0.6:
 			var dist := absf(local.y + fs * 0.35)
 			if dist < best_d:

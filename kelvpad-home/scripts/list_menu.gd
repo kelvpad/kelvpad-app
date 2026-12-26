@@ -122,10 +122,18 @@ func _show_console(i: int) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_place_console()
 	if _console and not _opening:
 		_console.rotation.y = -0.5 + sin(_time * 0.9) * 0.35
 		_console.position.y = sin(_time * 1.6) * 0.04
 		_console.label.visible = false
+
+
+## Keeps the console just right of the red brush stroke on every screen shape.
+func _place_console() -> void:
+	var depth := (CONSOLE_POS - camera.global_position).dot(-camera.global_basis.z)
+	var y := camera.unproject_position(CONSOLE_POS).y
+	showcase.position = camera.project_position(Vector2(wheel.brush_right() + 125.0, y), depth)
 
 
 func _on_selection_changed(i: int) -> void:

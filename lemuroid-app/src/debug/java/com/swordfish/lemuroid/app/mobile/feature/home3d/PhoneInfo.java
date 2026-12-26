@@ -47,6 +47,14 @@ final class PhoneInfo {
             Debug.MemoryInfo own = new Debug.MemoryInfo();
             Debug.getMemoryInfo(own);
             info.put("app_mb", own.getTotalPss() / 1024);
+            JSONObject parts = new JSONObject();
+            for (String part : new String[] {"java-heap", "native-heap", "code", "stack", "graphics", "private-other"}) {
+                String kb = own.getMemoryStat("summary." + part);
+                if (kb != null) {
+                    parts.put(part, Integer.parseInt(kb) / 1024);
+                }
+            }
+            info.put("memory_parts", parts);
 
             Intent battery = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
             if (battery != null) {

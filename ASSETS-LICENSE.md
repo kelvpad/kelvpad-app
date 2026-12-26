@@ -26,3 +26,5 @@ Not covered (these keep their own licenses):
 ## Asset folders
 
 Owned asset folders are listed here as they are added.
+
+- `kelvpad-home/art/brand/`: the Kelvpad logo and name for the opening screen

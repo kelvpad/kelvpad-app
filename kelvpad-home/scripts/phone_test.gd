@@ -5,7 +5,7 @@
 class_name KelvpadPhoneTest
 extends CanvasLayer
 
-const TEST_VERSION := 2
+const TEST_VERSION := 3
 const SETTLE_SECONDS := 1.5
 const MEASURE_SECONDS := 4.0
 const REAL_FIGHTER_LEVEL := 4        # four mannequins are about as detailed as the real fighter
@@ -268,9 +268,10 @@ func _speed_grade(r: Dictionary) -> String:
 	return "OKAY" if r.fps >= 30.0 else "PROBLEM"
 
 
-func _grades(levels: Dictionary, before: Dictionary, after: Dictionary) -> Array:
+func _grades(levels: Dictionary, base: Dictionary, before: Dictionary, after: Dictionary) -> Array:
 	var rows := []
-	var real: Dictionary = levels[REAL_FIGHTER_LEVEL]
+	# "base" is the same number of fighters, measured after they have all been loaded: the first time has a hiccup
+	var real := base
 	rows.append([_speed_grade(real), "Speed, detailed fighter", "%.0f FPS" % real.fps])
 	var heavy: Dictionary = levels[FIGHTERS[-1]]
 	rows.append([_speed_grade(heavy), "Speed, far too much", "%.0f FPS" % heavy.fps])
@@ -309,7 +310,7 @@ func _grades(levels: Dictionary, before: Dictionary, after: Dictionary) -> Array
 
 
 func _show_results(levels: Dictionary, base: Dictionary, effects: Dictionary, before: Dictionary, after: Dictionary) -> void:
-	var grades := _grades(levels, before, after)
+	var grades := _grades(levels, base, before, after)
 	var costs := []
 	for e in effects:
 		costs.append([EFFECTS[e], _saved(base, effects[e])])
@@ -332,6 +333,10 @@ func _show_results(levels: Dictionary, base: Dictionary, effects: Dictionary, be
 	for e in effects:
 		t += _line(effects[e]) + "\n"
 	t += "Free memory: %s MB before, %s MB after\n" % [before.get("free_mb", "?"), after.get("free_mb", "?")]
+	for part in after.get("memory_parts", {}):
+		t += "Memory, %s: %s MB before, %s MB after\n" % [part, before.get("memory_parts", {}).get(part, "?"),
+			after.memory_parts[part]]
+	t += "Memory, 3D pictures and shapes: %.0f MB\n" % (Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)
 	for c in after.get("crashes", []):
 		t += "Crash: %s\n" % c
 	for c in after.get("closed", []):
