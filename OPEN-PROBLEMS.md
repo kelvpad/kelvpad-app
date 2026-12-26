@@ -3,19 +3,17 @@
 Running list for the app, broken things first. Updated with every test build. The fighter has his own list in the
 owner's private `HANDOFF.md`; never put his files or pictures here.
 
-Last updated: 2026-12-26, with test build 6.
+Last updated: 2026-12-26, with test build 7.
 
 ## Broken or wrong
-1. Memory on the owner's phone was 942 MB in build 4. Build 5 has smaller shadow maps, a smaller upload buffer and no glow
-   pass; the emulator cannot show the saving, his next phone test will. Next idea: draw the 3D part at 1080 wide.
-2. Godot's light renderer draws no fighter or consoles on the emulator (its shaders need more room than the chip there
+1. Godot's light renderer draws no fighter or consoles on the emulator (its shaders need more room than the chip there
    has). Only a "Graphics" switch in test builds.
-3. Short hiccup the first time more fighters appear (44 FPS for a moment, then a steady 60).
-4. Short black screen before the Kelvpad logo.
-5. One library (`libandroidx.graphics.path.so`) fails the 16 KB check. It was there before the 3D screen. Fix before release.
+2. Short hiccup the first time more fighters appear (44 FPS for a moment, then a steady 60).
+3. Short black screen before the Kelvpad logo.
+4. One library (`libandroidx.graphics.path.so`) fails the 16 KB check. It was there before the 3D screen. Fix before release.
 
 ## Not tested yet
-1. Build 5 on a real phone: speed of the change between the two pages, the clicks (nobody has heard them yet), memory.
+1. On a real phone: how the change between the two pages feels, and how the music and clicks sound (the owner has not said yet).
 2. The new game list with real covers and a big library. The emulator check used made-up games without covers.
 3. A real commercial-size game. Our own tiny Game Boy program plays and returns to the list (emulator, build 5).
 4. A cheaper phone.
@@ -33,7 +31,8 @@ Last updated: 2026-12-26, with test build 6.
 
 ## Fixed
 - Menu music with its own switch (build 6).
-- The ring under upright handhelds touched the name (build 6).
+- The ring cut through most consoles, and some touched their name (build 7).
+- Memory: 640 MB on the owner's phone in build 6, was 942 MB in build 4. Opens in 1.6 s, was 3.4 s. 60 FPS throughout.
 - Game Boy also shows Game Boy Color games (build 5).
 - Tapping the host no longer makes him punch (build 5).
 - Names sat too low and there was no room for the ad: new menu (build 5).

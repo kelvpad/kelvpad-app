@@ -178,3 +178,8 @@ by section 5(a) of the GNU General Public License version 3.
 - The menu plays its own music, with a switch in Settings, Sound. The track (`kelvpad-home/audio/menu_music.ogg`, 73
   seconds, loops) was composed for Kelvpad in code, with no recordings or samples from anyone else.
 - Upright handhelds stand a little higher on the menu, so their ring no longer touches the name.
+
+## 2026-12-26: the ring under the consoles (test build 7)
+
+- `menu.gd`: every console floats with its lowest point on the same line, and the ring lies flat on the floor below it, so
+  the ring no longer cuts through any of the 14 consoles and no console touches its name.

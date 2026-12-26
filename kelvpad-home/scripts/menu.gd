@@ -48,7 +48,8 @@ var _medium: Font = load("res://third_party/fonts/Montserrat-Medium.ttf")
 var _center := Vector2.ZERO          # middle of the lit console, on the canvas
 var _console_box := Vector2.ZERO     # the room it may fill
 var _spacing := 400.0
-var _foot := 100.0                   # from the middle of the lit console down to where it stands
+var _float_line := 0.0               # every console floats with its lowest point here
+var _ring_line := 0.0                # the middle of the ring, which lies on the floor below all of them
 var _pressed := false
 var _dragged := false
 var _press := Vector2.ZERO
@@ -234,25 +235,38 @@ func _place_consoles() -> void:
 		var spot := _center + Vector2(d * _spacing, 0)
 		var b: Vector3 = c.box
 		var tall_one := b.y > b.x            # upright handhelds may stand a little higher
-		var lift := 24.0 if tall_one else 0.0    # keeps their ring off the name
 		if tall_one:
 			room.y *= 1.18
-			spot.y -= lift
 		if place == target:
 			room = room.lerp(goal[1], ease_open)
 			spot = spot.lerp(goal[0], ease_open)
 		var pixels := minf(room.x / (b.x * 0.92 + b.z * 0.42), room.y / (b.y * 0.94 + b.z * 0.36))
-		if place == target:
-			_foot = lerpf(_foot, pixels * (b.y * 0.94 + b.z * 0.36) * 0.5 - 8.0 - lift, 0.2)
 		c.stand.position = _at(spot, CONSOLE_DEPTH)
 		c.stand.scale = Vector3.ONE * pixels * _meters(CONSOLE_DEPTH)
+		# while opening it leaves the line and glides to its place in the game list
+		var up := (_lowest(c, spot, pixels) - _float_line) * (1.0 - ease_open if place == target else 1.0)
+		c.stand.position = _at(spot - Vector2(0, up), CONSOLE_DEPTH)
 		c.turner.rotation.y = -0.42 + sin(_time * 0.8) * 0.16 * near * (1.0 - ease_open)
 		c.stand.visible = place == target or (_opening < 0.6 and absf(d) < (1.7 if _tall else 1.25))
-	_ring.position = _at(_center + Vector2(0, _foot), CONSOLE_DEPTH + 0.02)
+	_ring.position = _at(Vector2(_center.x, _ring_line), CONSOLE_DEPTH)
 	# seen almost from the side, wherever it sits on the screen
-	_ring.rotation.x = 0.13 - atan((_center.y + _foot - _screen().y * 0.5) * _meters(1.0))
+	_ring.rotation.x = 0.075 - atan((_ring_line - _screen().y * 0.5) * _meters(1.0))
 	_ring.scale = Vector3.ONE * _console_box.x * 0.86 * _meters(CONSOLE_DEPTH)
 	_ring.visible = _opening < 0.05
+
+
+## The lowest point of a console on the canvas, however far it sways, so that it does not bob up and down.
+func _lowest(c: Dictionary, spot: Vector2, pixels: float) -> float:
+	var half: Vector3 = c.box * 0.5
+	var middle := _at(spot, CONSOLE_DEPTH)
+	var size := pixels * _meters(CONSOLE_DEPTH)
+	var low := -INF
+	for yaw in [-0.58, -0.42, -0.26]:
+		var turn: Basis = c.stand.basis.orthonormalized() * Basis(Vector3.UP, yaw)
+		for corner in 4:
+			var p := middle + turn * Vector3(half.x * (1 if corner & 1 else -1), -half.y, half.z * (1 if corner & 2 else -1)) * size
+			low = maxf(low, _screen().y * 0.5 + p.y / p.z / _meters(1.0))
+	return low
 
 
 ## Where the game list shows the console (middle and size, on this canvas). Keep in step with KelvpadGamesScreen.kt.
@@ -426,6 +440,8 @@ func _fit_screen() -> void:
 	_console_box = Vector2(430, 230) if _tall else Vector2(380, 200)
 	_spacing = 385.0 if _tall else 340.0
 	_center = Vector2(middle, bottom - 442.0) if _tall else Vector2(middle, bottom - 405.0)
+	_float_line = bottom - (344.0 if _tall else 332.0)
+	_ring_line = bottom - (322.0 if _tall else 310.0)
 	var y := bottom - (274.0 if _tall else 262.0)
 	_put(_name, Vector2(middle, y), Vector2(half * 2.0, 70))
 	_put(_count, Vector2(middle, y + 50), Vector2(half * 2.0, 30))
