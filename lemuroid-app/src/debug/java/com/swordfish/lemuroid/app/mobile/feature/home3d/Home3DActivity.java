@@ -8,8 +8,10 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -59,7 +61,18 @@ public class Home3DActivity extends GodotActivity {
         triggerRebirth(null, new Intent(this, Home3DActivity.class));
     }
 
+    // Uses the strip beside the camera hole too, like the game list does, so the two pages line up. Godot leaves
+    // room there for system bars that are not even showing.
     private void useWholeScreen() {
+        View all = getWindow().getDecorView();
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        ViewCompat.setOnApplyWindowInsetsListener(
+                all,
+                (view, insets) -> {
+                    view.setPadding(0, 0, 0, 0);
+                    return WindowInsetsCompat.CONSUMED;
+                });
+        all.setPadding(0, 0, 0, 0);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams look = getWindow().getAttributes();
             look.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -95,8 +108,6 @@ public class Home3DActivity extends GodotActivity {
         args.add("res://" + PACK);
         // hides the status and navigation bars
         args.add("--fullscreen");
-        // use the strip beside the camera hole too, like the game list does, so the two pages line up
-        args.add("--edge_to_edge");
         if (KelvpadBridge.fullGraphics(this)) {
             args.add("--rendering-method");
             args.add("mobile");

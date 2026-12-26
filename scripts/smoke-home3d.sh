@@ -28,7 +28,7 @@ sleep 60   # let Android finish applying the new screen size
 unblock
 adb install -r "$1" || fail "install"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
-adb logcat -c
+adb logcat -c; adb logcat -G 8M
 adb shell am start -n "$PKG/$ACT"
 for t in 1 2 3; do sleep 3; show "0-opening-$t"; done
 wait_log "KelvpadPerf" 180 || fail "the 3D screen did not start drawing"
@@ -41,14 +41,12 @@ import sys; from PIL import Image
 i=Image.open(sys.argv[1]).convert('RGB'); w,h=i.size; i=i.crop((0,int(h*.55),w,int(h*.75))); p=i.tobytes()
 n=len(p)//3; print(sum(p[k*3]>130 and p[k*3+1]>110 and p[k*3+2]>110 for k in range(n))*100//n)" "smoke/$1.png"; }
 echo "console drawn: $(drawn 1-home) percent"
+adb logcat -d | grep -qE "Program linking failed|shader failed" && { adb logcat -d | grep -A2 "linking failed" | cut -c1-200 | head -6; echo "NOTE: a shader does not work here"; }
 if [ "$(drawn 1-home)" -lt 5 ]; then
   echo "THE 3D PICTURE IS MISSING. Trying other settings:"
   adb logcat -d | grep -i "godot" | grep -vE "KelvpadPerf" | cut -c1-260 | head -40
-  for try in "++,no-edges" "++,ten-bit" "--rendering-method,mobile"; do
-    adb shell am force-stop $PKG; sleep 2; adb logcat -c
-    adb shell am start -n "$PKG/$ACT" --esa command_line_params "$try" > /dev/null
-    wait_log "KelvpadPerf" 120; sleep 6; show "try-${try##*,}"; echo "console drawn with ${try##*,}: $(drawn "try-${try##*,}") percent"
-  done
+  tap() { adb shell input tap $(($1 * 360 / 740)) $(($2 * 360 / 740)); }
+  tap 129 210; sleep 50; show try-full; echo "console drawn with full graphics: $(drawn try-full) percent"
   fail "the fighter and consoles are not drawn"
 fi
 # The menu's canvas is 740 wide when the phone is held upright (see menu.gd); 360 real dots here.
@@ -67,7 +65,7 @@ open_console() { # what to wait for in the log
 back_to_menu() { adb shell input keyevent KEYCODE_BACK; sleep 8
   front | grep -q Home3DActivity || fail "Back did not return to the 3D screen: $(front)"; }
 
-wait_log "app ready behind the menu" 60 || echo "NOTE: the app was not started early"
+wait_log "app ready behind the menu: true" 60 || echo "NOTE: the app was not started early"
 open_console "openSystem nes -> NES" || fail "OPEN did nothing"
 show 2a-opening; show 2b-opening
 sleep 8

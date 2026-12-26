@@ -59,8 +59,8 @@ var _busy := false
 
 
 func _ready() -> void:
-	# Picks the plain 8-bit picture format. The default 10-bit one stays black in Android's emulator (Godot issue
-	# 74828), so we could not check the menu there. The background is drawn over everything either way.
+	# Picks the plain 8-bit picture format; Android's emulator has trouble with the default 10-bit one (Godot issue
+	# 74828). The background is drawn over everything either way.
 	get_viewport().transparent_bg = true
 	_build_world()
 	host = KelvpadMannequinFighter.new()
@@ -84,17 +84,6 @@ func _ready() -> void:
 		phone_test.host = host
 		phone_test.host_position = HOST_POS
 		add_child(phone_test)
-		_try_settings()
-
-
-## Test builds only: the emulator check can switch single effects off when it starts the app, to find out which one
-## a phone cannot draw.
-func _try_settings() -> void:
-	var args := OS.get_cmdline_user_args()
-	if "no-edges" in args:
-		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
-	if "ten-bit" in args:
-		get_viewport().transparent_bg = false
 
 
 func selected() -> int:

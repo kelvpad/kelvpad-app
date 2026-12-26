@@ -84,11 +84,11 @@ public class KelvpadBridge extends GodotPlugin {
         new Thread(
                         () -> {
                             try {
-                                // Asking for one of the app's own content providers starts its process.
+                                // Asking for a provider that lives in the app's main process starts that process.
                                 ContentProviderClient client =
                                         app.getContentResolver()
                                                 .acquireUnstableContentProviderClient(
-                                                        app.getPackageName() + ".androidx-startup");
+                                                        app.getPackageName() + ".warmup");
                                 Log.i("KelvpadHome3D", "app ready behind the menu: " + (client != null));
                                 if (client != null) {
                                     client.close();
