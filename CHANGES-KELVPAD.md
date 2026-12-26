@@ -160,7 +160,7 @@ by section 5(a) of the GNU General Public License version 3.
 - `MainActivity.kt`, `MainTopBar.kt`: the 3D menu can open the game list, search or settings directly; those use the new
   colors and lettering then. New theme `LemuroidMaterialTheme.Main` without a preview window.
 - `KelvpadBridge.java`: `openScreen`, and the app is started quietly behind the menu so the first list opens fast.
-- Less memory: Godot's Compatibility renderer instead of Mobile, and smaller shadow maps.
+- Less memory: Godot's Compatibility renderer instead of Mobile, smaller shadow maps, no glow pass.
 - Pictures of our console models for the game list, `res/drawable-nodpi` and `res/drawable-land-nodpi`
   (`kelvpad_console_*.webp`), drawn by `kelvpad-home/tools/console_shots.gd`. Owned art: see `ASSETS-LICENSE.md`.
 - New font: Montserrat Light and Medium (SIL Open Font License 1.1).

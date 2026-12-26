@@ -262,7 +262,7 @@ fun KelvpadGamesScreen(
         ) {
             if (tall) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    val headerHeight = 0.60f * screenWidth
+                    val headerHeight = 0.60f * screenWidth + 24.dp
                     grid(
                         Modifier.weight(1f),
                         PaddingValues(start = 22.dp, end = 22.dp, top = if (searching) 120.dp else 0.dp, bottom = 24.dp),
@@ -275,8 +275,9 @@ fun KelvpadGamesScreen(
                                     Box(
                                         modifier =
                                             Modifier
-                                                .padding(top = spot.center.y - 60.dp)
-                                                .height(120.dp),
+                                                // starts below the back button
+                                                .padding(top = spot.center.y - 34.dp)
+                                                .height(108.dp),
                                         contentAlignment = Alignment.CenterStart,
                                     ) { header() }
                                     Spacer(modifier = Modifier.weight(1f))

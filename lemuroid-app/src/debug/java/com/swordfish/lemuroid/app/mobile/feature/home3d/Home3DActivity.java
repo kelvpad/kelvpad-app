@@ -74,11 +74,12 @@ public class Home3DActivity extends GodotActivity {
 
     @Override
     public List<String> getCommandLine() {
-        List<String> args = new ArrayList<>(super.getCommandLine());
+        List<String> args = new ArrayList<>();
         args.add("--main-pack");
         args.add("res://" + PACK);
         // hides the status and navigation bars
         args.add("--fullscreen");
+        args.addAll(super.getCommandLine());
         return args;
     }
 

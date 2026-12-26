@@ -35,6 +35,25 @@ wait_log "KelvpadPerf" 180 || fail "the 3D screen did not start drawing"
 sleep 5
 unblock
 show 1-home
+# How much of the picture above the buttons is really drawn? A missing fighter leaves it black.
+drawn() { python3 -c "
+import sys; from PIL import Image
+i=Image.open(sys.argv[1]).convert('L'); w,h=i.size; i=i.crop((0,int(h*.13),w,int(h*.70))); p=i.tobytes()
+print(sum(v>26 for v in p)*100//len(p))" "smoke/$1.png"; }
+echo "drawn: $(drawn 1-home) percent"
+if [ "$(drawn 1-home)" -lt 15 ]; then
+  echo "THE 3D PICTURE IS MISSING. Trying other settings:"
+  adb logcat -d | grep -E " godot " | grep -vE "KelvpadPerf" | cut -c1-260 | head -40
+  for try in "glow" "no-edges" "plain-back" "no-shadows" "no-edges,plain-back,no-shadows"; do
+    adb shell am force-stop $PKG; sleep 2; adb logcat -c
+    adb shell am start -n "$PKG/$ACT" --esa command_line_params "++,$try" > /dev/null
+    wait_log "KelvpadPerf" 120; sleep 6; show "try-${try//,/-}"; echo "drawn with $try: $(drawn "try-${try//,/-}") percent"
+  done
+  adb shell am force-stop $PKG; sleep 2; adb logcat -c
+  adb shell am start -n "$PKG/$ACT" --esa command_line_params "--rendering-method,mobile" > /dev/null
+  wait_log "KelvpadPerf" 120; sleep 6; show try-mobile; echo "drawn with the older renderer: $(drawn try-mobile) percent"
+  fail "the fighter and consoles are not drawn"
+fi
 # The menu's canvas is 740 wide when the phone is held upright (see menu.gd); 360 real dots here.
 at() { python3 -c "print(round(($1)*360/740))"; }
 tap() { adb shell input tap "$(at "$1")" "$(at "$2")"; }        # canvas positions

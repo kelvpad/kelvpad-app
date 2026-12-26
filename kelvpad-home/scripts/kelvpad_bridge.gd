@@ -42,7 +42,7 @@ static func open_screen(screen: String) -> void:
 ## Whether the user has "clicks" or "music" switched on in Settings.
 static func sound_on(what: String) -> bool:
 	var p := _plugin()
-	return p == null or not p.has_method("soundOn") or bool(p.call("soundOn", what))
+	return p == null or OS.get_name() != "Android" or bool(p.call("soundOn", what))
 
 
 static func last_system() -> String:

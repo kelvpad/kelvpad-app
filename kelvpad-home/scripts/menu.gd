@@ -13,8 +13,6 @@ const SHORT_SIDE := 740
 const LONG_SIDE := 1600
 const AD_HEIGHT := 104.0
 const DARK := KelvpadMenuBackdrop.DARK
-# the 3D view shows very dark colors a little darker than the flat parts do, so it gets a slightly lighter one
-const DARK_3D := Color(0.052, 0.054, 0.066)
 const EMBER := Color(1.0, 0.54, 0.30)
 const CONSOLE_DEPTH := 0.6           # the row floats this far in front of the camera
 const SHADE_DEPTH := 0.85            # always between the row and the host
@@ -83,6 +81,24 @@ func _ready() -> void:
 		phone_test.host = host
 		phone_test.host_position = HOST_POS
 		add_child(phone_test)
+		_try_settings()
+
+
+## Test builds only: the emulator check can switch single effects off when it starts the app, to find out which one
+## a phone cannot draw.
+func _try_settings() -> void:
+	var args := OS.get_cmdline_user_args()
+	var env: Environment = find_children("*", "WorldEnvironment", true, false)[0].environment
+	if "no-edges" in args:
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	if "glow" in args:
+		env.glow_enabled = true
+	if "plain-back" in args:
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = DARK
+	if "no-shadows" in args:
+		for l in find_children("*", "DirectionalLight3D", true, false):
+			l.shadow_enabled = false
 
 
 func selected() -> int:
@@ -104,10 +120,7 @@ func _build_world() -> void:
 	env.ambient_light_color = Color(0.50, 0.44, 0.55)
 	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	env.glow_enabled = true
-	env.glow_intensity = 0.4
-	env.glow_bloom = 0.02
-	env.glow_hdr_threshold = 1.0
+	env.glow_enabled = false         # hardly visible here, and it took a third of the drawing time
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -162,9 +175,9 @@ func _build_row() -> void:
 
 
 func _fade_material() -> StandardMaterial3D:
-	var clear := DARK_3D
+	var clear := DARK
 	clear.a = 0.0
-	var full := DARK_3D
+	var full := DARK
 	full.a = 0.97
 	var g := Gradient.new()
 	if _tall:
@@ -282,7 +295,7 @@ func _build_ui() -> void:
 	_edges = TextureRect.new()       # the row fades into the dark at both ends
 	_edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_edges.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	var dim := Color8(0, 3, 8, 235)
+	var dim := Color(DARK, 0.92)
 	var clear := Color(dim, 0.0)
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.26, 0.74, 1.0])
@@ -602,4 +615,4 @@ func _veil(amount: float) -> void:
 		_veil_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		camera.add_child(_veil_mesh)
 	_veil_mesh.visible = amount > 0.001
-	_veil_mesh.material_override.albedo_color = Color(DARK_3D, amount)
+	_veil_mesh.material_override.albedo_color = Color(DARK, amount)
