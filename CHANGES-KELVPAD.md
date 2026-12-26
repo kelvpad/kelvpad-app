@@ -160,7 +160,8 @@ by section 5(a) of the GNU General Public License version 3.
 - `MainActivity.kt`, `MainTopBar.kt`: the 3D menu can open the game list, search or settings directly; those use the new
   colors and lettering then. New theme `LemuroidMaterialTheme.Main` without a preview window.
 - `KelvpadBridge.java`: `openScreen`, and the app is started quietly behind the menu so the first list opens fast.
-- Less memory: Godot's Compatibility renderer instead of Mobile, smaller shadow maps, no glow pass.
+- Less memory: smaller shadow maps, a smaller upload buffer, no glow pass. Godot's lighter Compatibility renderer was tried
+  too, but its 3D shaders do not fit on the emulator's graphics chip, so it is only a switch in test builds.
 - Pictures of our console models for the game list, `res/drawable-nodpi` and `res/drawable-land-nodpi`
   (`kelvpad_console_*.webp`), drawn by `kelvpad-home/tools/console_shots.gd`. Owned art: see `ASSETS-LICENSE.md`.
 - New font: Montserrat Light and Medium (SIL Open Font License 1.1).
@@ -169,6 +170,5 @@ by section 5(a) of the GNU General Public License version 3.
 - Soft clicks (`KelvpadSound.kt`, `menu_sound.gd`) when swiping, tapping and opening, with a switch in Settings, Sound.
   The two sounds (`kelvpad-home/audio/`, `res/raw/kelvpad_click.wav`) were made for Kelvpad with a short script. The
   menu can also play music with its own switch; the track is still to be chosen.
-- The menu reserves room for 8 lights instead of 32: with 32, the 3D shaders did not fit on the emulator's graphics chip
-  and the fighter and consoles stayed invisible. The menu also uses the strip beside the camera hole now, so it lines up
-  with the game list. Test builds get a "Graphics" button that restarts the menu with Godot's other renderer.
+- The menu uses the strip beside the camera hole now, so it lines up with the game list. Test builds get a "Graphics"
+  button that restarts the menu with Godot's other renderer.

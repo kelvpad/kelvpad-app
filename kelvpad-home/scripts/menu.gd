@@ -59,9 +59,6 @@ var _busy := false
 
 
 func _ready() -> void:
-	# Picks the plain 8-bit picture format; Android's emulator has trouble with the default 10-bit one (Godot issue
-	# 74828). The background is drawn over everything either way.
-	get_viewport().transparent_bg = true
 	_build_world()
 	host = KelvpadMannequinFighter.new()
 	host.position = HOST_POS

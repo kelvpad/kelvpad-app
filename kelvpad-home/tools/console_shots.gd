@@ -48,3 +48,6 @@ func _process(_delta: float) -> bool:
 		out.save_png("%s/%s.png" % [OS.get_cmdline_user_args()[0], KelvpadSystems.LIST[_index]["key"]])
 		_index += 1
 	return false
+
+# After that, the colors were toned down a little (all of them to about half as bright, dark glass slightly bluer),
+# to match how phones draw the menu; the desktop renderer used here is brighter.

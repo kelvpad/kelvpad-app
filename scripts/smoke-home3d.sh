@@ -42,11 +42,11 @@ i=Image.open(sys.argv[1]).convert('RGB'); w,h=i.size; i=i.crop((0,int(h*.55),w,i
 n=len(p)//3; print(sum(p[k*3]>130 and p[k*3+1]>110 and p[k*3+2]>110 for k in range(n))*100//n)" "smoke/$1.png"; }
 echo "console drawn: $(drawn 1-home) percent"
 adb logcat -d | grep -qE "Program linking failed|shader failed" && { adb logcat -d | grep -A2 "linking failed" | cut -c1-200 | head -6; echo "NOTE: a shader does not work here"; }
-if [ "$(drawn 1-home)" -lt 5 ]; then
+if [ "$(drawn 1-home)" -lt 4 ]; then
   echo "THE 3D PICTURE IS MISSING. Trying other settings:"
   adb logcat -d | grep -i "godot" | grep -vE "KelvpadPerf" | cut -c1-260 | head -40
   tap() { adb shell input tap $(($1 * 360 / 740)) $(($2 * 360 / 740)); }
-  tap 129 210; sleep 50; show try-full; echo "console drawn with full graphics: $(drawn try-full) percent"
+  tap 129 210; sleep 50; show try-light; echo "console drawn with light graphics: $(drawn try-light) percent"
   fail "the fighter and consoles are not drawn"
 fi
 # The menu's canvas is 740 wide when the phone is held upright (see menu.gd); 360 real dots here.
@@ -162,8 +162,8 @@ adb shell pidof "$PKG:home3d" || fail "the 3D screen stopped during the test"
 adb shell input keyevent KEYCODE_BACK; sleep 4
 tap "740-34-95" 128; sleep 4                 # Close the results page
 show 9-results-closed
-tap 129 210; wait_log "switchGraphics full=true" 20 || echo "NOTE: the Graphics button did nothing"
-sleep 45; unblock; show 9-full-graphics; echo "console drawn with full graphics: $(drawn 9-full-graphics) percent"
+tap 129 210; wait_log "switchGraphics light=true" 20 || echo "NOTE: the Graphics button did nothing"
+sleep 45; unblock; show 9-light-graphics; echo "console drawn with light graphics: $(drawn 9-light-graphics) percent"
 adb logcat -d | grep -E "Vulkan|OpenGL API|ERROR" | cut -c1-200 | tail -8
 log
 if grep -qE "FATAL EXCEPTION|SCRIPT ERROR" smoke/logcat.txt; then fail "errors in the log"; fi

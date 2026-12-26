@@ -108,9 +108,9 @@ public class Home3DActivity extends GodotActivity {
         args.add("res://" + PACK);
         // hides the status and navigation bars
         args.add("--fullscreen");
-        if (KelvpadBridge.fullGraphics(this)) {
+        if (KelvpadBridge.lightGraphics(this)) {
             args.add("--rendering-method");
-            args.add("mobile");
+            args.add("gl_compatibility");
         }
         args.addAll(super.getCommandLine());
         return args;
