@@ -82,15 +82,19 @@ python3 scripts/make-test-game.py /tmp/test.gb
 adb push /tmp/test.gb /data/local/tmp/test.gb
 adb shell run-as $PKG cp /data/local/tmp/test.gb files/test.gb
 NOW=$(($(date +%s) * 1000))
+echo "cover library answers: $(curl -s -o /dev/null -m 20 -w '%{http_code}' 'http://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy/')"
 { echo ".timeout 5000"
   i=0
   for g in "Pattern Test|gb|NULL|0" "Moon Ridge (USA)|gb|$((NOW - 3600000))|1" "Night Blocks|gbc|$((NOW - 259200000))|0" \
-      "Long Road to the Far Harbor|gbc|NULL|0" "Harbor Run|gb|NULL|1" "Volt Chaser|gbc|NULL|0" "Brick Parade|gb|NULL|0"; do
+      "Long Road to the Far Harbor|gbc|NULL|0" "Harbor Run|gb|NULL|1" "volt_chaser_final_2022_massive_update|gbc|NULL|0" "Brick Parade|gb|NULL|0"; do
     i=$((i + 1)); IFS='|' read -r title system played favorite <<< "$g"
     file="made-up-$i.gb"; [ $i = 1 ] && file=test.gb
     echo "INSERT INTO games (fileName, fileUri, title, systemId, lastIndexedAt, lastPlayedAt, isFavorite) VALUES
       ('$file', 'file:///data/data/$PKG/files/$file', '$title', '$system', $NOW, $played, $favorite);"
   done
+  # one with a cover from the internet (our own picture) and one whose cover does not exist
+  echo "UPDATE games SET coverFrontUrl='https://raw.githubusercontent.com/kelvpad/kelvpad-app/test-3d-home/kelvpad-home/art/brand/splash.png' WHERE title LIKE 'Moon%';"
+  echo "UPDATE games SET coverFrontUrl='http://thumbnails.libretro.com/Nintendo - Game Boy/Named_Boxarts/Kelvpad has no such game.png' WHERE title LIKE 'Harbor%';"
   echo "SELECT count(*) || ' made-up games in the list' FROM games;"; } > /tmp/games.sql
 adb shell run-as $PKG sqlite3 databases/retrograde < /tmp/games.sql
 

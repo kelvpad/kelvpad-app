@@ -86,6 +86,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -162,6 +163,7 @@ fun KelvpadGamesScreen(
     val shown = remember(games, tab, searching, query) { filterGames(games.orEmpty(), tab, searching, query) }
     val lastPlayed = remember(games) { games.orEmpty().filter { it.lastPlayedAt != null }.maxByOrNull { it.lastPlayedAt!! } }
 
+    val consolePainter = painterResource(consolePicture(metaSystem))
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val shownPart = remember { Animatable(if (entered) 1f else 0f) }
@@ -225,6 +227,7 @@ fun KelvpadGamesScreen(
                 padding = padding,
                 top = top,
                 games = shown,
+                consolePainter = consolePainter,
                 loaded = games != null,
                 lastPlayedId = lastPlayed?.id,
                 emptyContent = {
@@ -505,6 +508,7 @@ private fun GamesGrid(
     padding: PaddingValues,
     top: (@Composable () -> Unit)?,
     games: List<Game>,
+    consolePainter: Painter,
     loaded: Boolean,
     lastPlayedId: Int?,
     emptyContent: @Composable () -> Unit,
@@ -531,6 +535,7 @@ private fun GamesGrid(
             GameTile(
                 modifier = Modifier.animateItem(),
                 game = game,
+                consolePainter = consolePainter,
                 isLastPlayed = game.id == lastPlayedId,
                 onClick = { onGameClick(game) },
                 onLongClick = { onGameLongClick(game) },
@@ -545,6 +550,7 @@ private fun GamesGrid(
 private fun GameTile(
     modifier: Modifier,
     game: Game,
+    consolePainter: Painter,
     isLastPlayed: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -563,25 +569,23 @@ private fun GameTile(
                     .combinedClickable(onClick = onClick, onLongClick = onLongClick),
             contentAlignment = Alignment.Center,
         ) {
-            var hasCover by remember(game.displayCoverUrl()) { mutableStateOf(false) }
-            if (!hasCover) {
-                Text(
-                    modifier = Modifier.padding(14.dp),
-                    text = shortName(game),
-                    color = Color.White.copy(alpha = 0.92f),
-                    fontFamily = KelvpadFont,
-                    fontWeight = FontWeight.Light,
-                    fontSize = 18.sp,
-                    lineHeight = 24.sp,
-                    textAlign = TextAlign.Center,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
+            val cover = game.displayCoverUrl()
+            var coverFailed by remember(cover) { mutableStateOf(false) }
+            if (cover == null || coverFailed) {
+                // no cover known for this game (fan-made ones, for example): show its console
+                Image(
+                    painter = consolePainter,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 6.dp),
                 )
-            }
-            if (game.displayCoverUrl() != null) {
+            } else {
                 // Covers come in many shapes: show the whole cover, and fill the sides with a dim copy of it.
                 AsyncImage(
-                    model = game.displayCoverUrl(),
+                    model = cover,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier =
@@ -590,40 +594,42 @@ private fun GameTile(
                             .alpha(0.28f),
                 )
                 AsyncImage(
-                    model = game.displayCoverUrl(),
+                    model = cover,
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    onSuccess = { hasCover = true },
+                    onError = { coverFailed = true },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
         }
+        // the whole width and as many lines as it needs, so names are not cut off
+        Text(
+            modifier = Modifier.padding(start = 2.dp, top = 8.dp),
+            text = shortName(game),
+            color = Color.White,
+            fontFamily = KelvpadFont,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            lineHeight = 18.sp,
+            letterSpacing = 0.sp,
+            maxLines = 5,
+            overflow = TextOverflow.Ellipsis,
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(
+            Text(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .padding(start = 2.dp, top = 6.dp),
-            ) {
-                Text(
-                    text = shortName(game),
-                    color = Color.White,
-                    fontFamily = KelvpadFont,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 14.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = playedText(game, isLastPlayed),
-                    color = if (isLastPlayed) KelvpadColors.SoftEmber else Color.White.copy(alpha = 0.55f),
-                    fontFamily = KelvpadFont,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+                        .padding(start = 2.dp),
+                text = playedText(game, isLastPlayed),
+                color = if (isLastPlayed) KelvpadColors.SoftEmber else Color.White.copy(alpha = 0.55f),
+                fontFamily = KelvpadFont,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
+                letterSpacing = 0.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Box(
                 modifier =
                     Modifier
@@ -662,9 +668,9 @@ private fun playedText(
     return DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
 }
 
-/** The name without the "(USA)" and "[!]" parts that game files often carry. */
+/** The name without the "(USA)" and "[!]" parts that game files often carry, and with spaces for underscores. */
 private fun shortName(game: Game): String {
-    val name = game.displayName()
+    val name = game.customName ?: game.title.replace('_', ' ')
     return name.replace(Regex("\\s*[(\\[][^)\\]]*[)\\]]"), "").trim().ifBlank { name }
 }
 

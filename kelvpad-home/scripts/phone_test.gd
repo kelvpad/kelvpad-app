@@ -5,7 +5,7 @@
 class_name KelvpadPhoneTest
 extends CanvasLayer
 
-const TEST_VERSION := 8
+const TEST_VERSION := 9
 const SETTLE_SECONDS := 1.5
 const MEASURE_SECONDS := 4.0
 const REAL_FIGHTER_LEVEL := 4        # four mannequins are about as detailed as the real fighter

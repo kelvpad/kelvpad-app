@@ -203,3 +203,8 @@ by section 5(a) of the GNU General Public License version 3.
   folder is chosen again.
 - `GameInteractor.kt`: games start without the notifications permission. Android does not need it for that, and the message
   sent people to Lemuroid's old home screen, which the 3D menu replaced.
+
+## 2026-12-26: names and pictures in the game list (test build 9)
+
+- `KelvpadGamesScreen.kt`: game names use the whole width and wrap instead of being cut off; underscores in file names show
+  as spaces. Games without a cover show the picture of their console.

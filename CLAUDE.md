@@ -77,7 +77,7 @@ pedestals, "lock to landscape"). `list_menu.tscn` and `pedestals.tscn` stay in t
   is in both `menu.gd` (`open_console_spot`) and `KelvpadGamesScreen.kt`: change them together, and redraw the pictures
   with `kelvpad-home/tools/console_shots.gd`.
 - Game list (`KelvpadGamesScreen.kt`): console name and picture, number of games, All / Favorites / Recent, covers two
-  across, hearts, search, ad space. Settings and search follow the same look later.
+  across, hearts, search, ad space. Names are never cut off; a game without a cover shows its console. Settings and search follow the same look later.
 - Placeholder host until the real fighter exists: Quaternius's CC0 mannequin, tinted navy.
 - Host: he stands there and looks menacing. No punch on the menu; fighting belongs behind FIGHT.
 - Setting (next): a real 3D dragon's lair with lava. A fire dragon, modeled on the crest of his gi, circles him in an
