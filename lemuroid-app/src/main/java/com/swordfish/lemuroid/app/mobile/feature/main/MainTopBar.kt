@@ -54,6 +54,7 @@ fun MainTopBar(
     onHelpPressed: () -> Unit,
     onUpdateQueryString: (String) -> Unit,
     mainUIState: MainViewModel.UiState,
+    onClose: (() -> Unit)? = null,
 ) {
     Column {
         LemuroidTopAppBar(
@@ -62,6 +63,7 @@ fun MainTopBar(
             mainUIState = mainUIState,
             onHelpPressed = onHelpPressed,
             onUpdateQueryString = onUpdateQueryString,
+            onClose = onClose,
         )
 
         AnimatedVisibility(mainUIState.operationInProgress) {
@@ -78,6 +80,7 @@ fun LemuroidTopAppBar(
     mainUIState: MainViewModel.UiState,
     onHelpPressed: () -> Unit,
     onUpdateQueryString: (String) -> Unit,
+    onClose: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val topBarColor = BottomAppBarDefaults.containerColor
@@ -100,11 +103,11 @@ fun LemuroidTopAppBar(
             ),
         navigationIcon = {
             AnimatedVisibility(
-                visible = route.parent != null,
+                visible = route.parent != null || onClose != null,
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
-                IconButton(onClick = { navController.popBackStack() }) {
+                IconButton(onClick = { if (onClose != null) onClose() else navController.popBackStack() }) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
                         stringResource(id = R.string.back),
@@ -120,6 +123,7 @@ fun LemuroidTopAppBar(
                 saveSyncEnabled = mainUIState.saveSyncEnabled,
                 onHelpPressed = onHelpPressed,
                 operationsInProgress = mainUIState.operationInProgress,
+                showSettings = onClose == null,
             )
         },
     )
@@ -133,6 +137,7 @@ fun LemuroidTopBarActions(
     saveSyncEnabled: Boolean,
     operationsInProgress: Boolean,
     onHelpPressed: () -> Unit,
+    showSettings: Boolean = true,
 ) {
     Row {
         IconButton(
@@ -154,7 +159,7 @@ fun LemuroidTopBarActions(
                 )
             }
         }
-        if (route.showBottomNavigation) {
+        if (route.showBottomNavigation && showSettings) {
             IconButton(
                 onClick = { navController.navigate(MainRoute.SETTINGS.route) },
             ) {

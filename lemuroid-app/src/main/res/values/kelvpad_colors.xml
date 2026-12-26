@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- also KelvpadColors.Dark, and DARK in kelvpad-home/scripts/menu_backdrop.gd -->
+    <color name="kelvpad_dark">#06070B</color>
+</resources>

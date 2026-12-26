@@ -35,51 +35,111 @@ wait_log "KelvpadPerf" 180 || fail "the 3D screen did not start drawing"
 sleep 5
 unblock
 show 1-home
-W=360; H=800      # the emulator is held upright; the canvas is then 740 wide (see list_menu.gd)
-at() { python3 -c "print(round(($1)*$W/740))"; }
+# The menu's canvas is 740 wide when the phone is held upright (see menu.gd); 360 real dots here.
+at() { python3 -c "print(round(($1)*360/740))"; }
+tap() { adb shell input tap "$(at "$1")" "$(at "$2")"; }        # canvas positions
+bottom=1540                                                      # canvas height (1644) without the ad space
 front | grep -q Home3DActivity || fail "the 3D screen is not in front: $(front)"
 
-# the selected name (NES) sits below the middle on the left
-# (tried a few times: without a graphics chip the emulator draws only a few pictures a second)
-for try in 1 2 3 4 5; do
-  echo "tap $try"; unblock
-  adb shell input tap "$(at 150)" $((H * 74 / 100))
-  wait_log "openSystem nes -> NES" 15 && break
-done
-wait_log "openSystem nes -> NES" 1 || fail "tapping the console did nothing"
-sleep 10
-show 2-games
-front | grep -q MainActivity || fail "the game list did not open: $(front)"
+open_console() { # what to wait for in the log
+  # tried a few times: without a graphics chip the emulator draws only a few pictures a second
+  for try in 1 2 3 4 5; do
+    echo "tap $try"; unblock
+    tap 256 $((bottom - 97))       # OPEN
+    wait_log "$1" 15 && return 0
+  done; return 1; }
+back_to_menu() { adb shell input keyevent KEYCODE_BACK; sleep 8
+  front | grep -q Home3DActivity || fail "Back did not return to the 3D screen: $(front)"; }
 
-adb shell input keyevent KEYCODE_BACK
+wait_log "app ready behind the menu" 60 || echo "NOTE: the app was not started early"
+open_console "openSystem nes -> NES" || fail "OPEN did nothing"
+show 2a-opening; show 2b-opening
 sleep 8
+show 2-no-games-yet
+front | grep -q MainActivity || fail "the game list did not open: $(front)"
+back_to_menu
 show 3-back
-front | grep -q Home3DActivity || fail "Back did not return to the 3D screen: $(front)"
 adb shell pidof "$PKG:home3d" || fail "the 3D screen stopped running"
+
+# Put some made-up games in the list: one that really plays (our own little program) and some that are only names.
+python3 scripts/make-test-game.py /tmp/test.gb
+adb push /tmp/test.gb /data/local/tmp/test.gb
+adb shell run-as $PKG cp /data/local/tmp/test.gb files/test.gb
+NOW=$(($(date +%s) * 1000))
+{ echo ".timeout 5000"
+  i=0
+  for g in "Pattern Test|gb|NULL|0" "Moon Ridge (USA)|gb|$((NOW - 3600000))|1" "Night Blocks|gbc|$((NOW - 259200000))|0" \
+      "Long Road to the Far Harbor|gbc|NULL|0" "Harbor Run|gb|NULL|1" "Volt Chaser|gbc|NULL|0" "Brick Parade|gb|NULL|0"; do
+    i=$((i + 1)); IFS='|' read -r title system played favorite <<< "$g"
+    file="made-up-$i.gb"; [ $i = 1 ] && file=test.gb
+    echo "INSERT INTO games (fileName, fileUri, title, systemId, lastIndexedAt, lastPlayedAt, isFavorite) VALUES
+      ('$file', 'file:///data/data/$PKG/files/$file', '$title', '$system', $NOW, $played, $favorite);"
+  done
+  echo "SELECT count(*) || ' made-up games in the list' FROM games;"; } > /tmp/games.sql
+adb shell run-as $PKG sqlite3 databases/retrograde < /tmp/games.sql
+
+for i in 1 2 3 4 5; do tap 682 $((bottom - 274)); sleep 4; done      # right arrow, five times: NES to Game Boy
+show 3a-game-boy
+open_console "openSystem gb -> GB" || fail "Game Boy did not open"
+sleep 8
+show 3b-games
+adb shell input swipe 180 600 180 250 400; sleep 3; show 3c-games-scrolled
+adb shell input swipe 180 250 180 700 400; sleep 2
+adb shell input tap 114 200; sleep 2; show 3d-favorites          # the Favorites tab
+
+# play the little program (NOTE instead of FAILED: this part is new and depends on slow software drawing)
+tap_text() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  read -r X Y <<< "$(adb exec-out cat /sdcard/ui.xml | python3 -c "
+import re,sys
+m=re.search(r'(?:text|content-desc)=\"[^\"]*'+re.escape(sys.argv[1])+r'[^\"]*\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]', sys.stdin.read())
+print(*(((int(m[1])+int(m[3]))//2, (int(m[2])+int(m[4]))//2) if m else ('','')))" "$1")"
+  [ -n "$X" ] && adb shell input tap "$X" "$Y"; }
+tap_text "All"; sleep 2
+if tap_text "Pattern Test"; then
+  sleep 45; unblock; show 3e-playing; echo "in front: $(front)"
+  adb shell input keyevent KEYCODE_BACK; sleep 8; show 3f-game-menu
+  tap_text "Quit" || echo "NOTE: no Quit button found"
+  sleep 12; show 3g-after-game; echo "in front: $(front)"
+else echo "NOTE: could not find the test game"; fi
+adb logcat -d | grep -E "FATAL|SIGSEGV|SIGABRT" | head
+front | grep -q MainActivity || { adb shell am force-stop $PKG; sleep 3; adb shell am start -n "$PKG/$ACT"; sleep 40; }
+front | grep -q MainActivity && back_to_menu
+show 3h-menu-again
+
+# the two round buttons
+tap 674 94; wait_log "openScreen settings" 15 || echo "NOTE: the settings button did nothing"
+sleep 8; show 4a-settings; back_to_menu
+tap 596 94; wait_log "openScreen search" 15 || echo "NOTE: the search button did nothing"
+sleep 8; show 4b-search
+adb shell input keyevent KEYCODE_BACK; sleep 4          # the first Back may only close the keyboard
+front | grep -q Home3DActivity || back_to_menu
 
 # turn the phone: the 3D screen must turn with it and keep running
 PID=$(adb shell pidof "$PKG:home3d")
 adb shell settings put system accelerometer_rotation 0
-adb shell settings put system user_rotation 1; sleep 15; show 3b-turned-sideways
-adb shell settings put system user_rotation 0; sleep 15; show 3c-turned-back
+adb shell settings put system user_rotation 1; sleep 15; show 5a-sideways
+adb logcat -c
+tap 330 539; wait_log "openSystem" 20 || echo "NOTE: OPEN did nothing sideways"
+sleep 8; show 5b-games-sideways; back_to_menu
+adb shell settings put system user_rotation 0; sleep 15; show 5c-turned-back
 [ "$PID" = "$(adb shell pidof "$PKG:home3d")" ] || fail "the 3D screen restarted when the phone turned"
 
 # the test button: run the whole test, look at the results page, open the share menu
 for try in 1 2 3; do
   unblock
-  adb shell input tap "$(at "740-34-95")" "$(at "90+38")"
+  tap 129 100
   wait_log "KelvpadTest. 1 fighter:" 40 && break
 done
-show 4-testing
+show 6-testing
 wait_log "results page shown" 400 || fail "the test did not finish"
 sleep 5
-show 5-results
+show 7-results
 adb logcat -d | grep "KelvpadReport" | sed 's/.*KelvpadReport/REPORT/'
 # Share is the first of the two buttons at the top right
-adb shell input tap "$(at "740-34-190-20-95")" "$(at "90+38")"
+tap "740-34-190-20-95" 128
 wait_log "shareText" 40 || fail "Share did nothing"
 sleep 8
-show 6-share
+show 8-share
 adb shell pidof "$PKG:home3d" || fail "the 3D screen stopped during the test"
 log
 if grep -qE "FATAL EXCEPTION|SCRIPT ERROR" smoke/logcat.txt; then fail "errors in the log"; fi

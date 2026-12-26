@@ -125,6 +125,10 @@ by section 5(a) of the GNU General Public License version 3.
 - Plan: the owner approved the list layout; the kick may come back later as the host kicking the floating console.
 - List layout: camera moved in close; the host fills the right side from the waist up (owner's call); console floats next to the selected name.
 
+## 2026-12-25: fighter notes
+
+- `CLAUDE.md`: added the rule that the real fighters are never committed to this public repo, and where the fighter stands.
+
 ## 2026-12-25: 3D home screen in a test app (branch `test-3d-home`)
 
 - Debug builds get a second app icon, "Kelvpad 3D test", that shows the Godot list home screen with the mannequin
@@ -144,3 +148,21 @@ by section 5(a) of the GNU General Public License version 3.
 - Phone held upright (owner's call): the 3D menu now has an upright layout, with the host on top and the names and the
   console below him, and turns with the phone. The game list turns with the phone too, instead of staying sideways.
 - `OPEN-PROBLEMS.md`: running list of open problems in the app (owner's request).
+
+## 2026-12-26: new look, and a game list of our own (test build 5)
+
+- New main menu `menu.tscn` with `menu.gd` and `menu_backdrop.gd`: dark, thin lettering, consoles in a row you swipe
+  across, OPEN and FIGHT buttons (FIGHT only says "coming soon"), search and settings, room for the ad banner. Tapping
+  the host no longer makes him punch. The list layout is kept as a backup.
+- New page `KelvpadGamesScreen.kt` with `KelvpadGamesViewModel.kt` and `KelvpadTheme.kt`: the games of the console
+  opened on the 3D menu. Game Boy shows Game Boy Color games too. New query `selectAllBySystems` in `GameDao.kt`.
+- The 3D menu and the game list blend: the console glides to the spot where the list shows it, and back.
+- `MainActivity.kt`, `MainTopBar.kt`: the 3D menu can open the game list, search or settings directly; those use the new
+  colors and lettering then. New theme `LemuroidMaterialTheme.Main` without a preview window.
+- `KelvpadBridge.java`: `openScreen`, and the app is started quietly behind the menu so the first list opens fast.
+- Less memory: Godot's Compatibility renderer instead of Mobile, and smaller shadow maps.
+- Pictures of our console models for the game list, `res/drawable-nodpi` and `res/drawable-land-nodpi`
+  (`kelvpad_console_*.webp`), drawn by `kelvpad-home/tools/console_shots.gd`. Owned art: see `ASSETS-LICENSE.md`.
+- New font: Montserrat Light and Medium (SIL Open Font License 1.1).
+- `scripts/make-test-game.py`: writes a tiny Game Boy program of our own, so the emulator check can play something.
+- `CLAUDE.md`: the owner's decisions about the menu, the fight, the lair, the ads and the prize wheel.

@@ -5,6 +5,8 @@
 package com.swordfish.lemuroid.app.mobile.feature.home3d;
 
 import android.app.Activity;
+import android.app.ActivityOptions;
+import android.content.ContentProviderClient;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -44,8 +46,57 @@ public class KelvpadBridge extends GodotPlugin {
                 () -> {
                     Intent intent = new Intent(activity, MainActivity.class);
                     intent.putExtra(MainActivity.EXTRA_OPEN_SYSTEM, system.name());
-                    activity.startActivity(intent);
+                    // The 3D screen has already faded to the game list's first picture, so no animation here.
+                    activity.startActivity(
+                            intent, ActivityOptions.makeCustomAnimation(activity, 0, 0).toBundle());
                 });
+    }
+
+    /** Opens the app's own "search" or "settings" screen. */
+    @UsedByGodot
+    public void openScreen(String screen) {
+        Activity activity = getActivity();
+        Log.i("KelvpadHome3D", "openScreen " + screen);
+        if (activity == null) {
+            return;
+        }
+        runOnUiThread(
+                () -> {
+                    Intent intent = new Intent(activity, MainActivity.class);
+                    intent.putExtra(MainActivity.EXTRA_OPEN_SCREEN, screen);
+                    activity.startActivity(
+                            intent,
+                            ActivityOptions.makeCustomAnimation(
+                                            activity, android.R.anim.fade_in, android.R.anim.fade_out)
+                                    .toBundle());
+                });
+    }
+
+    /** Starts the rest of the app quietly behind the menu, so the first game list opens without a wait. */
+    @Override
+    public void onGodotMainLoopStarted() {
+        Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+        Context app = activity.getApplicationContext();
+        new Thread(
+                        () -> {
+                            try {
+                                // Asking for one of the app's own content providers starts its process.
+                                ContentProviderClient client =
+                                        app.getContentResolver()
+                                                .acquireUnstableContentProviderClient(
+                                                        app.getPackageName() + ".androidx-startup");
+                                Log.i("KelvpadHome3D", "app ready behind the menu: " + (client != null));
+                                if (client != null) {
+                                    client.close();
+                                }
+                            } catch (RuntimeException e) {
+                                Log.w("KelvpadHome3D", "could not start the app early", e);
+                            }
+                        })
+                .start();
     }
 
     /** The console opened last from this screen, or an empty text. */
@@ -84,7 +135,7 @@ public class KelvpadBridge extends GodotPlugin {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    // The app keeps Game Boy and Game Boy Color in separate lists. "gb" opens Game Boy only for now.
+    // "gb" also shows Game Boy Color games: see KelvpadGamesViewModel.
     private static MetaSystemID toMetaSystem(String key) {
         switch (key) {
             case "nes":

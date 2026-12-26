@@ -246,4 +246,22 @@
     <string name="tilt_configuration_buttons_l1_r1">L1 - R1</string>
     <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
 
+
+    <!-- Kelvpad game list -->
+    <string name="kelvpad_games_all">All</string>
+    <string name="kelvpad_games_recent">Recent</string>
+    <string name="kelvpad_games_last_played">Last played</string>
+    <string name="kelvpad_games_not_played">Not played yet</string>
+    <string name="kelvpad_games_empty">No games here yet.\nPick the folder where you keep your own games.</string>
+    <string name="kelvpad_games_looking">Looking for your games…</string>
+    <string name="kelvpad_games_choose_folder">Choose your games folder</string>
+    <string name="kelvpad_games_no_favorites">Tap the heart on a game to keep it here.</string>
+    <string name="kelvpad_games_no_recent">Games you play show up here.</string>
+    <string name="kelvpad_games_nothing_found">Nothing found.</string>
+    <string name="kelvpad_games_search_hint">Search these games</string>
+    <string name="kelvpad_games_clear">Clear</string>
+    <plurals name="kelvpad_games_count">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
 </resources>

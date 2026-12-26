@@ -186,6 +186,16 @@ func _build() -> void:
 	add_child(label)
 
 
+## A calmer finish for the dark menu: screens and trim become dark glass instead of glowing.
+func set_dark_glass() -> void:
+	var glass := _trim_materials[0]
+	glass.albedo_color = Color(0.07, 0.11, 0.18)
+	glass.metallic = 0.35
+	glass.roughness = 0.18
+	for mat in _trim_materials:
+		mat.emission_energy_multiplier = 0.06
+
+
 ## 0 = resting on the wheel, 1 = the selected console.
 func set_highlight(amount: float) -> void:
 	_highlight = amount

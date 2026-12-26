@@ -19,7 +19,7 @@ Not covered (these keep their own licenses):
 
 - sounds and art from outside sources such as CC0 packs, listed with their source in `CHANGES-KELVPAD.md`
   (for example the placeholder mannequin in `kelvpad-home/third_party/quaternius-ual/`, CC0 by Quaternius, and the
-  Anton and Oswald fonts in `kelvpad-home/third_party/fonts/`, SIL Open Font License 1.1)
+  Anton, Oswald and Montserrat fonts in `kelvpad-home/third_party/fonts/` and `lemuroid-app/src/main/res/font/`, SIL Open Font License 1.1)
 - images and layouts that came from Lemuroid, which stay under GPL v3
 - the emulator cores and libraries, under their own licenses
 
@@ -28,3 +28,5 @@ Not covered (these keep their own licenses):
 Owned asset folders are listed here as they are added.
 
 - `kelvpad-home/art/brand/`: the Kelvpad logo and name for the opening screen
+- `lemuroid-app/src/main/res/drawable-nodpi/kelvpad_console_*.webp` and `drawable-land-nodpi/kelvpad_console_*.webp`:
+  pictures of the 3D console models

@@ -5,7 +5,6 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -16,10 +15,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -32,6 +31,8 @@ import com.swordfish.lemuroid.app.mobile.feature.favorites.FavoritesScreen
 import com.swordfish.lemuroid.app.mobile.feature.favorites.FavoritesViewModel
 import com.swordfish.lemuroid.app.mobile.feature.games.GamesScreen
 import com.swordfish.lemuroid.app.mobile.feature.games.GamesViewModel
+import com.swordfish.lemuroid.app.mobile.feature.games.KelvpadGamesScreen
+import com.swordfish.lemuroid.app.mobile.feature.games.KelvpadGamesViewModel
 import com.swordfish.lemuroid.app.mobile.feature.home.HomeScreen
 import com.swordfish.lemuroid.app.mobile.feature.home.HomeViewModel
 import com.swordfish.lemuroid.app.mobile.feature.search.SearchScreen
@@ -52,6 +53,7 @@ import com.swordfish.lemuroid.app.mobile.feature.shortcuts.ShortcutsGenerator
 import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsScreen
 import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsViewModel
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.AppTheme
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.KelvpadTheme
 import com.swordfish.lemuroid.app.shared.GameInteractor
 import com.swordfish.lemuroid.app.shared.game.BaseGameActivity
 import com.swordfish.lemuroid.app.shared.game.GameLauncher
@@ -122,286 +124,323 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             reviewManager.initialize(applicationContext)
         }
 
+        // Kelvpad: what the 3D home screen asked for, if the app was opened from there.
+        val systemName = intent.getStringExtra(EXTRA_OPEN_SYSTEM)
+        val systemToOpen = MetaSystemID.values().firstOrNull { it.name == systemName }
+        val startRoute =
+            when (intent.getStringExtra(EXTRA_OPEN_SCREEN)) {
+                "search" -> MainRoute.SEARCH
+                "settings" -> MainRoute.SETTINGS
+                else -> null
+            }
+
         setContent {
-            val navController = rememberNavController()
-            MainScreen(navController)
+            if (systemToOpen != null) {
+                KelvpadTheme { SystemGames(systemToOpen) }
+            } else if (startRoute != null) {
+                KelvpadTheme { MainScreen(rememberNavController(), startRoute) }
+            } else {
+                AppTheme { MainScreen(rememberNavController(), null) }
+            }
         }
+    }
+
+    /** Kelvpad: the games of the console picked on the 3D home screen. Closing it returns there. */
+    @Composable
+    private fun SystemGames(metaSystem: MetaSystemID) {
+        val selectedGameState = remember { mutableStateOf<Game?>(null) }
+        val mainUIState =
+            mainViewModel.state
+                .collectAsState(MainViewModel.UiState())
+                .value
+
+        LaunchedEffect(Unit) {
+            mainViewModel.changeRoute(MainRoute.SYSTEM_GAMES)
+        }
+
+        KelvpadGamesScreen(
+            metaSystem = metaSystem,
+            viewModel = viewModel(factory = KelvpadGamesViewModel.Factory(retrogradeDb, metaSystem)),
+            working = mainUIState.operationInProgress,
+            onGameClick = { gameInteractor.onGamePlay(it) },
+            onGameLongClick = { selectedGameState.value = it },
+            onGameFavoriteToggle = { game, isFavorite -> gameInteractor.onFavoriteToggle(game, isFavorite) },
+            onChooseFolder = { settingsInteractor.changeLocalStorageFolder() },
+            onClose = { closeWithoutAnimation() },
+        )
+
+        GameContextActions(selectedGameState)
+    }
+
+    // The 3D home screen plays its own closing animation, so Android must not add one.
+    @Suppress("DEPRECATION")
+    private fun closeWithoutAnimation() {
+        finish()
+        overridePendingTransition(0, 0)
+    }
+
+    @Composable
+    private fun GameContextActions(selectedGameState: MutableState<Game?>) {
+        MainGameContextActions(
+            selectedGameState = selectedGameState,
+            shortcutSupported = gameInteractor.supportShortcuts(),
+            onGamePlay = { gameInteractor.onGamePlay(it) },
+            onGameRestart = { gameInteractor.onGameRestart(it) },
+            onFavoriteToggle = { game: Game, isFavorite: Boolean ->
+                gameInteractor.onFavoriteToggle(game, isFavorite)
+            },
+            onCreateShortcut = { gameInteractor.onCreateShortcut(it) },
+            onSetCustomName = { game, name -> gameInteractor.onSetCustomName(game, name) },
+            onClearCustomName = { game -> gameInteractor.onClearCustomName(game) },
+            onSetCustomCoverUri = { game, uri -> gameInteractor.onSetCustomCoverUri(game, uri) },
+            onClearCustomCoverUri = { game -> gameInteractor.onClearCustomCoverUri(game) },
+        )
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    private fun MainScreen(navController: NavHostController) {
-        AppTheme {
-            val navBackStackEntry = navController.currentBackStackEntryAsState()
-            val currentDestination = navBackStackEntry.value?.destination
-            val currentRoute =
-                currentDestination?.route
-                    ?.let { MainRoute.findByRoute(it) }
-                    ?: MainRoute.HOME
+    private fun MainScreen(
+        navController: NavHostController,
+        startRoute: MainRoute?,
+    ) {
+        val navBackStackEntry = navController.currentBackStackEntryAsState()
+        val currentDestination = navBackStackEntry.value?.destination
+        val currentRoute =
+            currentDestination?.route
+                ?.let { MainRoute.findByRoute(it) }
+                ?: startRoute
+                ?: MainRoute.HOME
 
-            val infoDialogDisplayed =
-                remember {
-                    mutableStateOf(false)
-                }
-
-            LaunchedEffect(currentRoute) {
-                mainViewModel.changeRoute(currentRoute)
+        val infoDialogDisplayed =
+            remember {
+                mutableStateOf(false)
             }
 
-            val selectedGameState =
-                remember {
-                    mutableStateOf<Game?>(null)
-                }
+        LaunchedEffect(currentRoute) {
+            mainViewModel.changeRoute(currentRoute)
+        }
 
-            // Kelvpad: the console picked on the 3D home screen, if the app was opened from there.
-            val systemToOpen =
-                remember {
-                    val name = intent.getStringExtra(EXTRA_OPEN_SYSTEM)
-                    MetaSystemID.values().firstOrNull { it.name == name }
-                }
-
-            val onGameLongClick = { game: Game ->
-                selectedGameState.value = game
+        val selectedGameState =
+            remember {
+                mutableStateOf<Game?>(null)
             }
 
-            val onGameClick = { game: Game ->
-                gameInteractor.onGamePlay(game)
-            }
+        val onGameLongClick = { game: Game ->
+            selectedGameState.value = game
+        }
 
-            val onGameFavoriteToggle = { game: Game, isFavorite: Boolean ->
-                gameInteractor.onFavoriteToggle(game, isFavorite)
-            }
+        val onGameClick = { game: Game ->
+            gameInteractor.onGamePlay(game)
+        }
 
-            val onHelpPressed = {
-                infoDialogDisplayed.value = true
-            }
+        val onGameFavoriteToggle = { game: Game, isFavorite: Boolean ->
+            gameInteractor.onFavoriteToggle(game, isFavorite)
+        }
 
-            val mainUIState =
-                mainViewModel.state
-                    .collectAsState(MainViewModel.UiState())
-                    .value
+        val onHelpPressed = {
+            infoDialogDisplayed.value = true
+        }
 
-            Scaffold(
-                topBar = {
-                    MainTopBar(
-                        currentRoute = currentRoute,
-                        navController = navController,
-                        onHelpPressed = onHelpPressed,
-                        mainUIState = mainUIState,
-                        onUpdateQueryString = { mainViewModel.changeQueryString(it) },
-                    )
-                },
-                bottomBar = { MainNavigationBar(currentRoute, navController) },
-            ) { padding ->
-                NavHost(
-                    modifier = Modifier.fillMaxSize(),
+        val mainUIState =
+            mainViewModel.state
+                .collectAsState(MainViewModel.UiState())
+                .value
+
+        Scaffold(
+            topBar = {
+                MainTopBar(
+                    currentRoute = currentRoute,
                     navController = navController,
-                    startDestination = MainRoute.HOME.route,
-                ) {
-                    composable(MainRoute.HOME) {
-                        HomeScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory =
-                                        HomeViewModel.Factory(
-                                            applicationContext,
-                                            retrogradeDb,
-                                            coresSelection,
-                                        ),
-                                ),
-                            onGameClick = onGameClick,
-                            onGameLongClick = onGameLongClick,
-                            onOpenCoreSelection = { navController.navigateToRoute(MainRoute.SETTINGS_CORES_SELECTION) },
-                        )
-                    }
-                    composable(MainRoute.FAVORITES) {
-                        FavoritesScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory = FavoritesViewModel.Factory(retrogradeDb),
-                                ),
-                            onGameClick = onGameClick,
-                            onGameLongClick = onGameLongClick,
-                        )
-                    }
-                    composable(MainRoute.SEARCH) {
-                        SearchScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory = SearchViewModel.Factory(retrogradeDb),
-                                ),
-                            searchQuery = mainUIState.searchQuery,
-                            onGameClick = onGameClick,
-                            onGameLongClick = onGameLongClick,
-                            onGameFavoriteToggle = onGameFavoriteToggle,
-                            onResetSearchQuery = { mainViewModel.changeQueryString("") },
-                        )
-                    }
-                    composable(MainRoute.SYSTEMS) {
-                        MetaSystemsScreen(
-                            modifier = Modifier.padding(padding),
-                            navController = navController,
-                            viewModel =
-                                viewModel(
-                                    factory =
-                                        MetaSystemsViewModel.Factory(
-                                            retrogradeDb,
-                                            applicationContext,
-                                        ),
-                                ),
-                        )
-                    }
-                    composable(MainRoute.SYSTEM_GAMES) { entry ->
-                        val metaSystemId = entry.arguments?.getString("metaSystemId")
-                        // Kelvpad: Back returns to the 3D home screen. Inside this screen, so it goes before the menu's.
-                        BackHandler(enabled = systemToOpen != null && metaSystemId == systemToOpen.name) { finish() }
-                        GamesScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory =
-                                        GamesViewModel.Factory(
-                                            retrogradeDb,
-                                            MetaSystemID.valueOf(metaSystemId!!),
-                                        ),
-                                ),
-                            onGameClick = onGameClick,
-                            onGameLongClick = onGameLongClick,
-                            onGameFavoriteToggle = onGameFavoriteToggle,
-                        )
-                    }
-                    composable(MainRoute.SETTINGS) {
-                        SettingsScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory =
-                                        SettingsViewModel.Factory(
-                                            applicationContext,
-                                            settingsInteractor,
-                                            saveSyncManager,
-                                            FlowSharedPreferences(
-                                                SharedPreferencesHelper.getLegacySharedPreferences(
-                                                    applicationContext,
-                                                ),
+                    onHelpPressed = onHelpPressed,
+                    mainUIState = mainUIState,
+                    onUpdateQueryString = { mainViewModel.changeQueryString(it) },
+                    onClose = if (currentRoute == startRoute) ({ finish() }) else null,
+                )
+            },
+            // Kelvpad: opened from the 3D home screen, there is nowhere to go but back
+            bottomBar = { if (startRoute == null) MainNavigationBar(currentRoute, navController) },
+        ) { padding ->
+            NavHost(
+                modifier = Modifier.fillMaxSize(),
+                navController = navController,
+                startDestination = (startRoute ?: MainRoute.HOME).route,
+            ) {
+                composable(MainRoute.HOME) {
+                    HomeScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory =
+                                    HomeViewModel.Factory(
+                                        applicationContext,
+                                        retrogradeDb,
+                                        coresSelection,
+                                    ),
+                            ),
+                        onGameClick = onGameClick,
+                        onGameLongClick = onGameLongClick,
+                        onOpenCoreSelection = { navController.navigateToRoute(MainRoute.SETTINGS_CORES_SELECTION) },
+                    )
+                }
+                composable(MainRoute.FAVORITES) {
+                    FavoritesScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory = FavoritesViewModel.Factory(retrogradeDb),
+                            ),
+                        onGameClick = onGameClick,
+                        onGameLongClick = onGameLongClick,
+                    )
+                }
+                composable(MainRoute.SEARCH) {
+                    SearchScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory = SearchViewModel.Factory(retrogradeDb),
+                            ),
+                        searchQuery = mainUIState.searchQuery,
+                        onGameClick = onGameClick,
+                        onGameLongClick = onGameLongClick,
+                        onGameFavoriteToggle = onGameFavoriteToggle,
+                        onResetSearchQuery = { mainViewModel.changeQueryString("") },
+                    )
+                }
+                composable(MainRoute.SYSTEMS) {
+                    MetaSystemsScreen(
+                        modifier = Modifier.padding(padding),
+                        navController = navController,
+                        viewModel =
+                            viewModel(
+                                factory =
+                                    MetaSystemsViewModel.Factory(
+                                        retrogradeDb,
+                                        applicationContext,
+                                    ),
+                            ),
+                    )
+                }
+                composable(MainRoute.SYSTEM_GAMES) { entry ->
+                    val metaSystemId = entry.arguments?.getString("metaSystemId")
+                    GamesScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory =
+                                    GamesViewModel.Factory(
+                                        retrogradeDb,
+                                        MetaSystemID.valueOf(metaSystemId!!),
+                                    ),
+                            ),
+                        onGameClick = onGameClick,
+                        onGameLongClick = onGameLongClick,
+                        onGameFavoriteToggle = onGameFavoriteToggle,
+                    )
+                }
+                composable(MainRoute.SETTINGS) {
+                    SettingsScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory =
+                                    SettingsViewModel.Factory(
+                                        applicationContext,
+                                        settingsInteractor,
+                                        saveSyncManager,
+                                        FlowSharedPreferences(
+                                            SharedPreferencesHelper.getLegacySharedPreferences(
+                                                applicationContext,
                                             ),
                                         ),
-                                ),
-                            navController = navController,
-                        )
-                    }
-                    composable(MainRoute.SETTINGS_ADVANCED) {
-                        AdvancedSettingsScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory =
-                                        AdvancedSettingsViewModel.Factory(
-                                            applicationContext,
-                                            settingsInteractor,
-                                        ),
-                                ),
-                            navController = navController,
-                        )
-                    }
-                    composable(MainRoute.SETTINGS_BIOS) {
-                        BiosScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory = BiosSettingsViewModel.Factory(biosManager),
-                                ),
-                        )
-                    }
-                    composable(MainRoute.SETTINGS_CORES_SELECTION) {
-                        CoresSelectionScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory =
-                                        CoresSelectionViewModel.Factory(
-                                            applicationContext,
-                                            coresSelection,
-                                        ),
-                                ),
-                        )
-                    }
-                    composable(MainRoute.SETTINGS_INPUT_DEVICES) {
-                        InputDevicesSettingsScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory =
-                                        InputDevicesSettingsViewModel.Factory(
-                                            applicationContext,
-                                            inputDeviceManager,
-                                        ),
-                                ),
-                        )
-                    }
-                    composable(MainRoute.SETTINGS_SAVE_SYNC) {
-                        SaveSyncSettingsScreen(
-                            modifier = Modifier.padding(padding),
-                            viewModel =
-                                viewModel(
-                                    factory =
-                                        SaveSyncSettingsViewModel.Factory(
-                                            application,
-                                            saveSyncManager,
-                                        ),
-                                ),
-                        )
-                    }
+                                    ),
+                            ),
+                        navController = navController,
+                    )
+                }
+                composable(MainRoute.SETTINGS_ADVANCED) {
+                    AdvancedSettingsScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory =
+                                    AdvancedSettingsViewModel.Factory(
+                                        applicationContext,
+                                        settingsInteractor,
+                                    ),
+                            ),
+                        navController = navController,
+                    )
+                }
+                composable(MainRoute.SETTINGS_BIOS) {
+                    BiosScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory = BiosSettingsViewModel.Factory(biosManager),
+                            ),
+                    )
+                }
+                composable(MainRoute.SETTINGS_CORES_SELECTION) {
+                    CoresSelectionScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory =
+                                    CoresSelectionViewModel.Factory(
+                                        applicationContext,
+                                        coresSelection,
+                                    ),
+                            ),
+                    )
+                }
+                composable(MainRoute.SETTINGS_INPUT_DEVICES) {
+                    InputDevicesSettingsScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory =
+                                    InputDevicesSettingsViewModel.Factory(
+                                        applicationContext,
+                                        inputDeviceManager,
+                                    ),
+                            ),
+                    )
+                }
+                composable(MainRoute.SETTINGS_SAVE_SYNC) {
+                    SaveSyncSettingsScreen(
+                        modifier = Modifier.padding(padding),
+                        viewModel =
+                            viewModel(
+                                factory =
+                                    SaveSyncSettingsViewModel.Factory(
+                                        application,
+                                        saveSyncManager,
+                                    ),
+                            ),
+                    )
                 }
             }
+        }
 
-            // Kelvpad: opened from the 3D home screen, so go straight to that console's games.
-            if (systemToOpen != null) {
-                val systemOpened = rememberSaveable { mutableStateOf(false) }
+        GameContextActions(selectedGameState)
 
-                LaunchedEffect(Unit) {
-                    if (!systemOpened.value) {
-                        systemOpened.value = true
-                        navController.navigate("systems/${systemToOpen.name}")
-                    }
+        if (infoDialogDisplayed.value) {
+            val message =
+                remember {
+                    val systemFolders =
+                        SystemID.values()
+                            .joinToString(", ") { "<i>${it.dbname}</i>" }
+
+                    getString(R.string.lemuroid_help_content)
+                        .replace("\$SYSTEMS", systemFolders)
                 }
-            }
 
-            MainGameContextActions(
-                selectedGameState = selectedGameState,
-                shortcutSupported = gameInteractor.supportShortcuts(),
-                onGamePlay = { gameInteractor.onGamePlay(it) },
-                onGameRestart = { gameInteractor.onGameRestart(it) },
-                onFavoriteToggle = { game: Game, isFavorite: Boolean ->
-                    gameInteractor.onFavoriteToggle(game, isFavorite)
-                },
-                onCreateShortcut = { gameInteractor.onCreateShortcut(it) },
-                onSetCustomName = { game, name -> gameInteractor.onSetCustomName(game, name) },
-                onClearCustomName = { game -> gameInteractor.onClearCustomName(game) },
-                onSetCustomCoverUri = { game, uri -> gameInteractor.onSetCustomCoverUri(game, uri) },
-                onClearCustomCoverUri = { game -> gameInteractor.onClearCustomCoverUri(game) },
+            AlertDialog(
+                text = { HtmlText(text = message) },
+                onDismissRequest = { infoDialogDisplayed.value = false },
+                confirmButton = { },
             )
-
-            if (infoDialogDisplayed.value) {
-                val message =
-                    remember {
-                        val systemFolders =
-                            SystemID.values()
-                                .joinToString(", ") { "<i>${it.dbname}</i>" }
-
-                        getString(R.string.lemuroid_help_content)
-                            .replace("\$SYSTEMS", systemFolders)
-                    }
-
-                AlertDialog(
-                    text = { HtmlText(text = message) },
-                    onDismissRequest = { infoDialogDisplayed.value = false },
-                    confirmButton = { },
-                )
-            }
         }
     }
 
@@ -432,6 +471,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
     companion object {
         const val EXTRA_OPEN_SYSTEM = "site.kelvpad.app.OPEN_SYSTEM"
+        const val EXTRA_OPEN_SCREEN = "site.kelvpad.app.OPEN_SCREEN"
     }
 
     @dagger.Module

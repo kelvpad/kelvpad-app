@@ -5,7 +5,7 @@
 class_name KelvpadPhoneTest
 extends CanvasLayer
 
-const TEST_VERSION := 4
+const TEST_VERSION := 5
 const SETTLE_SECONDS := 1.5
 const MEASURE_SECONDS := 4.0
 const REAL_FIGHTER_LEVEL := 4        # four mannequins are about as detailed as the real fighter
@@ -52,19 +52,16 @@ func _ready() -> void:
 	_blocker.visible = false
 	add_child(_blocker)
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	box.offset_top = 90 if _is_tall() else 20      # below the camera hole
-	box.offset_right = -34 if _is_tall() else -70
+	box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	box.offset_top = 62 if _is_tall() else 28
+	box.offset_left = 34
 	add_child(box)
 	_run = _button("Run test", _start)
 	box.add_child(_run)
 	_speed = Label.new()
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_speed.add_theme_font_size_override("font_size", 24)
-	_speed.add_theme_color_override("font_color", NAVY)
-	_speed.add_theme_color_override("font_outline_color", Color.WHITE)
-	_speed.add_theme_constant_override("outline_size", 8)
+	_speed.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
 	box.add_child(_speed)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -168,7 +165,7 @@ func _set_effect(effect: String, on: bool) -> void:
 			get_viewport().scaling_3d_scale = 1.0 if on else 0.7
 		"background":
 			for c in get_parent().find_children("*", "Control", true, false):
-				if c is KelvpadInkBackground:
+				if c is KelvpadMenuBackdrop or c is KelvpadInkBackground:
 					c.set_process(on)
 
 

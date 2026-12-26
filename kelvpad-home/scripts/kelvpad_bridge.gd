@@ -3,6 +3,7 @@
 # On Android, the app registers a Godot plugin named "KelvpadApp" (KelvpadBridge.java) with:
 #   openSystem(key: String)  -> opens the game list for that console (a KelvpadSystems key; "gb" means Game Boy
 #                               and Game Boy Color together, "ngp" both Neo Geo Pockets, "ws" both WonderSwans)
+#   openScreen(name: String) -> opens the app's "search" or "settings" screen
 #   lastSystem(): String     -> the key of the console played last, or ""
 # and, for the "Run test" button in test builds:
 #   phoneInfo(): String      -> phone model, memory, heat, opening time and recent crashes, as JSON
@@ -26,6 +27,15 @@ static func open_system(system_id: String) -> void:
 		p.call("openSystem", system_id)
 	else:
 		print("[KelvpadBridge] open system: ", system_id)
+
+
+## Opens one of the app's own screens: "search" or "settings".
+static func open_screen(screen: String) -> void:
+	var p := _plugin()
+	if p:
+		p.call("openScreen", screen)
+	else:
+		print("[KelvpadBridge] open screen: ", screen)
 
 
 static func last_system() -> String:
