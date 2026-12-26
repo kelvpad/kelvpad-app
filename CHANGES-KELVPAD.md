@@ -185,3 +185,6 @@ by section 5(a) of the GNU General Public License version 3.
   the ring no longer cuts through any of the 14 consoles and no console touches its name.
 - Menu music: softer mix (calmer drums and bass, less sharpness), quieter on the menu, and new vocal harmony: a soft choir
   and a second voice under the melody. All voices are made in code; no recordings.
+- The music goes on through the game lists, search and settings, and only stops for a game or when Kelvpad is not on
+  screen. The app itself plays it now (`KelvpadMusic.kt`; the file moved to `res/raw/kelvpad_menu_music.ogg`), and the
+  3D menu tells it when it shows or hides (`MenuLink.java`, `MenuLinkProvider.java`, which replaces `WarmUpProvider`).

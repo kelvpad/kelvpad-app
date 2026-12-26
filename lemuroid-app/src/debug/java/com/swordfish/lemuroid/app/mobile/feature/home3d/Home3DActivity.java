@@ -32,6 +32,8 @@ import org.godotengine.godot.plugin.GodotPlugin;
 public class Home3DActivity extends GodotActivity {
     private static final String PACK = "kelvpad-home.pck";
     private static boolean engineUsed = false;
+    private boolean ready = false;
+    private boolean showing = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +56,32 @@ public class Home3DActivity extends GodotActivity {
         }
         engineUsed = true;
         useWholeScreen();
+    }
+
+    // The menu tells the music when it shows and hides, from the moment it has something to show.
+    void menuReady() {
+        ready = true;
+        if (showing) {
+            MenuLink.send(this, MenuLinkProvider.SHOWN);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        showing = true;
+        if (ready) {
+            MenuLink.send(this, MenuLinkProvider.SHOWN);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        showing = false;
+        if (ready) {
+            MenuLink.send(this, MenuLinkProvider.HIDDEN);
+        }
+        super.onPause();
     }
 
     /** Test builds: closes the 3D screen and opens it again, for example with the other renderer. */

@@ -6,7 +6,6 @@ package com.swordfish.lemuroid.app.mobile.feature.home3d;
 
 import android.app.Activity;
 import android.app.ActivityOptions;
-import android.content.ContentProviderClient;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -47,6 +46,7 @@ public class KelvpadBridge extends GodotPlugin {
                 () -> {
                     Intent intent = new Intent(activity, MainActivity.class);
                     intent.putExtra(MainActivity.EXTRA_OPEN_SYSTEM, system.name());
+                    MenuLink.send(activity, MenuLinkProvider.OPENING);
                     // The 3D screen has already faded to the game list's first picture, so no animation here.
                     activity.startActivity(
                             intent, ActivityOptions.makeCustomAnimation(activity, 0, 0).toBundle());
@@ -65,6 +65,7 @@ public class KelvpadBridge extends GodotPlugin {
                 () -> {
                     Intent intent = new Intent(activity, MainActivity.class);
                     intent.putExtra(MainActivity.EXTRA_OPEN_SCREEN, screen);
+                    MenuLink.send(activity, MenuLinkProvider.OPENING);
                     activity.startActivity(
                             intent,
                             ActivityOptions.makeCustomAnimation(
@@ -73,42 +74,21 @@ public class KelvpadBridge extends GodotPlugin {
                 });
     }
 
-    /** Starts the rest of the app quietly behind the menu, so the first game list opens without a wait. */
+    /** Starts the rest of the app quietly behind the menu, so the first game list opens without a wait, and the music. */
     @Override
     public void onGodotMainLoopStarted() {
         Activity activity = getActivity();
-        if (activity == null) {
-            return;
+        if (activity instanceof Home3DActivity) {
+            runOnUiThread(((Home3DActivity) activity)::menuReady);
         }
-        Context app = activity.getApplicationContext();
-        new Thread(
-                        () -> {
-                            try {
-                                // Asking for a provider that lives in the app's main process starts that process.
-                                ContentProviderClient client =
-                                        app.getContentResolver()
-                                                .acquireUnstableContentProviderClient(
-                                                        app.getPackageName() + ".warmup");
-                                Log.i("KelvpadHome3D", "app ready behind the menu: " + (client != null));
-                                if (client != null) {
-                                    client.close();
-                                }
-                            } catch (RuntimeException e) {
-                                Log.w("KelvpadHome3D", "could not start the app early", e);
-                            }
-                        })
-                .start();
     }
 
-    /** Whether "clicks" or "music" is switched on in Settings. */
+    /** Whether the clicks are switched on in Settings. */
     @UsedByGodot
-    public boolean soundOn(String what) {
+    public boolean clicksOn() {
         Activity activity = getActivity();
-        boolean on =
-                activity == null
-                        || KelvpadSound.isOn(
-                                activity, what.equals("music") ? KelvpadSound.MUSIC : KelvpadSound.CLICKS);
-        Log.i("KelvpadHome3D", "soundOn " + what + " " + on);
+        boolean on = activity == null || KelvpadSound.isOn(activity, KelvpadSound.CLICKS);
+        Log.i("KelvpadHome3D", "clicksOn " + on);
         return on;
     }
 

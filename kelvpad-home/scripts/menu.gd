@@ -562,7 +562,6 @@ func open_selected() -> void:
 		return
 	_busy = true
 	sound.open()
-	sound.fade_out(OPEN_SECONDS)
 	var key := String(KelvpadSystems.LIST[selected()]["key"])
 	var tw := create_tween()
 	tw.tween_property(self, "_opening", 1.0, OPEN_SECONDS)

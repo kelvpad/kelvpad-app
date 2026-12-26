@@ -250,7 +250,7 @@
     <!-- Kelvpad sounds -->
     <string name="kelvpad_settings_sound">Sound</string>
     <string name="kelvpad_settings_music">Music</string>
-    <string name="kelvpad_settings_music_description">Plays on the main menu</string>
+    <string name="kelvpad_settings_music_description">Plays on the menu and the game lists</string>
     <string name="kelvpad_settings_clicks">Clicks</string>
     <string name="kelvpad_settings_clicks_description">Soft sounds when you tap and swipe</string>
 

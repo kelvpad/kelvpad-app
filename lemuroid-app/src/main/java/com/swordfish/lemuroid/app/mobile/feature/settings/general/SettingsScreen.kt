@@ -3,6 +3,7 @@ package com.swordfish.lemuroid.app.mobile.feature.settings.general
 import android.net.Uri
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -14,6 +15,7 @@ import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.main.MainRoute
 import com.swordfish.lemuroid.app.mobile.feature.main.navigateToRoute
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
+import com.swordfish.lemuroid.app.shared.sound.KelvpadMusic
 import com.swordfish.lemuroid.app.shared.sound.KelvpadSound
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
@@ -137,11 +139,15 @@ private fun InputSettings(navController: NavController) {
 
 @Composable
 private fun SoundSettings() {
+    val context = LocalContext.current
+    val music = booleanPreferenceState(KelvpadSound.MUSIC, true)
+    LaunchedEffect(music.value) { KelvpadMusic.switched(context) }
+
     LemuroidCardSettingsGroup(
         title = { Text(text = stringResource(id = R.string.kelvpad_settings_sound)) },
     ) {
         LemuroidSettingsSwitch(
-            state = booleanPreferenceState(KelvpadSound.MUSIC, true),
+            state = music,
             title = { Text(text = stringResource(id = R.string.kelvpad_settings_music)) },
             subtitle = { Text(text = stringResource(id = R.string.kelvpad_settings_music_description)) },
         )

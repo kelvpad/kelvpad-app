@@ -4,7 +4,7 @@
 #   openSystem(key: String)  -> opens the game list for that console (a KelvpadSystems key; "gb" means Game Boy
 #                               and Game Boy Color together, "ngp" both Neo Geo Pockets, "ws" both WonderSwans)
 #   openScreen(name: String) -> opens the app's "search" or "settings" screen
-#   soundOn(what: String)    -> whether "clicks" or "music" is switched on in Settings
+#   clicksOn(): bool         -> whether the clicks are switched on in Settings
 #   lastSystem(): String     -> the key of the console played last, or ""
 # and, for the "Run test" button in test builds:
 #   switchGraphics()         -> restarts the 3D screen with the other renderer
@@ -40,10 +40,10 @@ static func open_screen(screen: String) -> void:
 		print("[KelvpadBridge] open screen: ", screen)
 
 
-## Whether the user has "clicks" or "music" switched on in Settings.
-static func sound_on(what: String) -> bool:
+## Whether the user has the clicks switched on in Settings.
+static func clicks_on() -> bool:
 	var p := _plugin()
-	return p == null or OS.get_name() != "Android" or bool(p.call("soundOn", what))
+	return p == null or OS.get_name() != "Android" or bool(p.call("clicksOn"))
 
 
 ## Test builds: restarts the 3D screen with the other renderer.

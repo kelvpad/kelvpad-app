@@ -30,7 +30,8 @@ Last updated: 2026-12-26, with test build 7.
 1. "PC Engine": keep it, change it to "TurboGrafx-16", or show both?
 
 ## Fixed
-- Menu music with its own switch (build 6); softer, quieter and with vocal harmony (build 7).
+- Menu music with its own switch (build 6); softer, quieter and with vocal harmony, and it plays on
+  through the game lists (build 7).
 - The ring cut through most consoles, and some touched their name (build 7).
 - Memory: 640 MB on the owner's phone in build 6, was 942 MB in build 4. Opens in 1.6 s, was 3.4 s. 60 FPS throughout.
 - Game Boy also shows Game Boy Color games (build 5).

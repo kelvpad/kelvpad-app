@@ -65,12 +65,14 @@ open_console() { # what to wait for in the log
 back_to_menu() { adb shell input keyevent KEYCODE_BACK; sleep 8
   front | grep -q Home3DActivity || fail "Back did not return to the 3D screen: $(front)"; }
 
-wait_log "music playing: true" 30 || echo "NOTE: the music does not play"
+music() { adb logcat -d -s KelvpadMusic | grep -o 'playing: .*' | tail -1; }
+wait_log "music playing: true" 60 || echo "NOTE: the music does not play"
 wait_log "app ready behind the menu: true" 60 || echo "NOTE: the app was not started early"
 open_console "openSystem nes -> NES" || fail "OPEN did nothing"
 show 2a-opening; show 2b-opening
 sleep 8
 show 2-no-games-yet
+echo "music in the game list: $(music), stopped $(adb logcat -d -s KelvpadMusic | grep -c 'playing: false') times"
 front | grep -q MainActivity || fail "the game list did not open: $(front)"
 back_to_menu
 show 3-back
@@ -111,10 +113,10 @@ print(*(((int(m[1])+int(m[3]))//2, (int(m[2])+int(m[4]))//2) if m else ('','')))
   [ -n "$X" ] && adb shell input tap "$X" "$Y"; }
 tap_text "All"; sleep 2
 if tap_text "Pattern Test"; then
-  sleep 45; unblock; show 3e-playing; echo "in front: $(front)"
+  sleep 45; unblock; show 3e-playing; echo "music during a game: $(music)"; echo "in front: $(front)"
   adb shell input keyevent KEYCODE_BACK; sleep 8; show 3f-game-menu
   tap_text "Quit" || echo "NOTE: no Quit button found"
-  sleep 12; show 3g-after-game; echo "in front: $(front)"
+  sleep 12; show 3g-after-game; echo "music after the game: $(music)"; echo "in front: $(front)"
 else echo "NOTE: could not find the test game"; fi
 adb logcat -d | grep -E "FATAL|SIGSEGV|SIGABRT" | head
 front | grep -q MainActivity || { adb shell am force-stop $PKG; sleep 3; adb shell am start -n "$PKG/$ACT"; sleep 40; }
@@ -129,7 +131,7 @@ tap_text "Music" || echo "NOTE: no Music switch in Settings"; sleep 2
 tap_text "Clicks" || echo "NOTE: no Clicks switch in Settings"
 sleep 3; show 4a-settings-clicks-off; back_to_menu
 wait_log "music playing: false" 10 && echo "Music switch turns the music off" || echo "NOTE: the music did not stop"
-wait_log "soundOn clicks false" 10 && echo "Clicks switch reaches the 3D menu" || echo "NOTE: Clicks switch not seen by the 3D menu"
+wait_log "clicksOn false" 10 && echo "Clicks switch reaches the 3D menu" || echo "NOTE: Clicks switch not seen by the 3D menu"
 tap 596 94; wait_log "openScreen search" 15 || echo "NOTE: the search button did nothing"
 sleep 8; show 4b-search
 adb shell input keyevent KEYCODE_BACK; sleep 4          # the first Back may only close the keyboard

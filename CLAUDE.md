@@ -94,7 +94,8 @@ pedestals, "lock to landscape"). `list_menu.tscn` and `pedestals.tscn` stay in t
 - Later, only when the owner says so: a "VS" opening with both faces and round dots in the fight; a prize wheel (looks
   only: gi and fire colors, lair looks, console skins, win poses; a free daily spin and one for watching an ad; show
   the chances; never money, games or saves); console skins of our own design.
-- Sound (owner, 2026-12-26): our own menu track (atmospheric electronic, slow and emotional, then it builds), and soft
+- Sound (owner, 2026-12-26): our own menu track (atmospheric electronic with soft voices, slow and
+  emotional, then it builds; quiet). It plays on through the game lists, search and settings, and stops for games. And soft
   clicks that never annoy. Settings has a separate switch for each. Any other music: original or licensed for
   commercial use (CC0 preferred); never popular songs or sounds from games or films. Record source and license in
   `CHANGES-KELVPAD.md`.

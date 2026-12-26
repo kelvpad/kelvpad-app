@@ -54,6 +54,7 @@ import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsScreen
 import com.swordfish.lemuroid.app.mobile.feature.systems.MetaSystemsViewModel
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.AppTheme
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.KelvpadTheme
+import com.swordfish.lemuroid.app.shared.sound.KelvpadMusic
 import com.swordfish.lemuroid.app.shared.GameInteractor
 import com.swordfish.lemuroid.app.shared.game.BaseGameActivity
 import com.swordfish.lemuroid.app.shared.game.GameLauncher
@@ -113,6 +114,19 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         MainViewModel.Factory(applicationContext, saveSyncManager)
     }
 
+    // Kelvpad: pages opened from the 3D home screen keep its music playing.
+    private var openedFrom3D = false
+
+    override fun onResume() {
+        super.onResume()
+        if (openedFrom3D) KelvpadMusic.pageShown(this, MUSIC_PAGE)
+    }
+
+    override fun onPause() {
+        if (openedFrom3D) KelvpadMusic.pageHidden(MUSIC_PAGE)
+        super.onPause()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             SystemBarStyle.dark(Color.TRANSPARENT),
@@ -133,6 +147,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 "settings" -> MainRoute.SETTINGS
                 else -> null
             }
+
+        openedFrom3D = systemToOpen != null || startRoute != null
 
         setContent {
             if (systemToOpen != null) {
@@ -175,6 +191,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
     // The 3D home screen plays its own closing animation, so Android must not add one.
     @Suppress("DEPRECATION")
     private fun closeWithoutAnimation() {
+        KelvpadMusic.anotherPageOpens()
         finish()
         overridePendingTransition(0, 0)
     }
@@ -471,6 +488,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
     companion object {
         const val EXTRA_OPEN_SYSTEM = "site.kelvpad.app.OPEN_SYSTEM"
+        private const val MUSIC_PAGE = "app"
         const val EXTRA_OPEN_SCREEN = "site.kelvpad.app.OPEN_SCREEN"
     }
 
