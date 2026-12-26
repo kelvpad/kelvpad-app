@@ -18,6 +18,9 @@ front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivit
 # A small screen, because the emulator draws without a graphics chip. No "full screen" tip over the app.
 adb shell wm size 360x800; adb shell wm density 150
 adb shell settings put secure immersive_mode_confirmations confirmed
+# The emulator's own launcher is often too slow and puts a "not responding" box over the app. Our app is still
+# checked: every step below waits for its log lines.
+adb shell settings put global hide_error_dialogs 1
 sleep 60   # let Android finish applying the new screen size
 adb install -r "$1" || fail "install"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
@@ -48,13 +51,11 @@ front | grep -q Home3DActivity || fail "Back did not return to the 3D screen: $(
 adb shell pidof "$PKG:home3d" || fail "the 3D screen stopped running"
 
 # the test button: run the whole test, look at the results page, open the share menu
-XY=$(adb logcat -d | grep -m1 "run button at" | grep -oE "P: \([0-9.]+, [0-9.]+\), S: \([0-9.]+, [0-9.]+\)" | tr -d 'PS:(),')
 CANVAS_H=740
-read -r X Y BW BH <<< "$XY"
 at() { python3 -c "print(round(($1)*$H/$CANVAS_H))"; }
-echo "run button: $XY"
+WC=$(python3 -c "print($W*$CANVAS_H/$H)")   # the canvas is always 740 high; its width follows the screen
 for try in 1 2 3; do
-  adb shell input tap "$(at "$X+$BW/2")" "$(at "$Y+$BH/2")"
+  adb shell input tap "$(at "$WC-70-110")" "$(at "20+38")"
   wait_log "KelvpadTest. 1 fighter:" 40 && break
 done
 show 4-testing
@@ -63,7 +64,6 @@ sleep 5
 show 5-results
 adb logcat -d | grep "KelvpadReport" | sed 's/.*KelvpadReport/REPORT/'
 # Share is the first of the two buttons at the top right
-WC=$(python3 -c "print($W*$CANVAS_H/$H)")
 adb shell input tap "$(at "$WC-90-220-20-110")" "$(at "28+38")"
 wait_log "shareText" 40 || fail "Share did nothing"
 sleep 8
