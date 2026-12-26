@@ -30,4 +30,5 @@ Owned asset folders are listed here as they are added.
 - `kelvpad-home/art/brand/`: the Kelvpad logo and name for the opening screen
 - `lemuroid-app/src/main/res/drawable-nodpi/kelvpad_console_*.webp` and `drawable-land-nodpi/kelvpad_console_*.webp`:
   pictures of the 3D console models
+- `kelvpad-home/audio/menu_music.ogg`: the menu music
 - `kelvpad-home/audio/click.wav`, `open.wav` and `lemuroid-app/src/main/res/raw/kelvpad_click.wav`: menu sounds

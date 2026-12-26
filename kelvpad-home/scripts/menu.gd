@@ -234,14 +234,16 @@ func _place_consoles() -> void:
 		var spot := _center + Vector2(d * _spacing, 0)
 		var b: Vector3 = c.box
 		var tall_one := b.y > b.x            # upright handhelds may stand a little higher
+		var lift := 24.0 if tall_one else 0.0    # keeps their ring off the name
 		if tall_one:
 			room.y *= 1.18
+			spot.y -= lift
 		if place == target:
 			room = room.lerp(goal[1], ease_open)
 			spot = spot.lerp(goal[0], ease_open)
 		var pixels := minf(room.x / (b.x * 0.92 + b.z * 0.42), room.y / (b.y * 0.94 + b.z * 0.36))
 		if place == target:
-			_foot = lerpf(_foot, pixels * (b.y * 0.94 + b.z * 0.36) * 0.5 - 8.0, 0.2)
+			_foot = lerpf(_foot, pixels * (b.y * 0.94 + b.z * 0.36) * 0.5 - 8.0 - lift, 0.2)
 		c.stand.position = _at(spot, CONSOLE_DEPTH)
 		c.stand.scale = Vector3.ONE * pixels * _meters(CONSOLE_DEPTH)
 		c.turner.rotation.y = -0.42 + sin(_time * 0.8) * 0.16 * near * (1.0 - ease_open)

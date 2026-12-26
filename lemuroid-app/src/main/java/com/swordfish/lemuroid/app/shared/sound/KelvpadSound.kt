@@ -18,9 +18,6 @@ object KelvpadSound {
     const val CLICKS = "kelvpad_clicks"
     const val MUSIC = "kelvpad_music"
 
-    /** Turns true together with kelvpad-home/audio/menu_music.ogg; until then Settings hides the music switch. */
-    const val HAS_MUSIC = false
-
     /** Also asked by the 3D menu, which runs in its own process; these preferences can be read from both. */
     @JvmStatic
     fun isOn(

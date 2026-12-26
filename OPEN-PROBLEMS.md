@@ -3,17 +3,16 @@
 Running list for the app, broken things first. Updated with every test build. The fighter has his own list in the
 owner's private `HANDOFF.md`; never put his files or pictures here.
 
-Last updated: 2026-12-26, after test build 5 (commit bc37cd8).
+Last updated: 2026-12-26, with test build 6.
 
 ## Broken or wrong
 1. Memory on the owner's phone was 942 MB in build 4. Build 5 has smaller shadow maps, a smaller upload buffer and no glow
    pass; the emulator cannot show the saving, his next phone test will. Next idea: draw the 3D part at 1080 wide.
 2. Godot's light renderer draws no fighter or consoles on the emulator (its shaders need more room than the chip there
    has). Only a "Graphics" switch in test builds.
-3. Upright handhelds (Game Boy, Neo Geo Pocket) stand so low that their ring touches the name.
-4. Short hiccup the first time more fighters appear (44 FPS for a moment, then a steady 60).
-5. Short black screen before the Kelvpad logo.
-6. One library (`libandroidx.graphics.path.so`) fails the 16 KB check. It was there before the 3D screen. Fix before release.
+3. Short hiccup the first time more fighters appear (44 FPS for a moment, then a steady 60).
+4. Short black screen before the Kelvpad logo.
+5. One library (`libandroidx.graphics.path.so`) fails the 16 KB check. It was there before the 3D screen. Fix before release.
 
 ## Not tested yet
 1. Build 5 on a real phone: speed of the change between the two pages, the clicks (nobody has heard them yet), memory.
@@ -23,18 +22,18 @@ Last updated: 2026-12-26, after test build 5 (commit bc37cd8).
 5. A controller on the 3D menu.
 
 ## Missing before release
-1. Music on the menu: the switch and player are ready, the track is not chosen. First own track sent on 2026-12-26.
-2. The lair, the dragon, the fight, the ads.
-3. Settings and search have the new colors and lettering, but still Lemuroid's layout.
-4. A simple 2D menu for weak phones.
-5. A page in the app with the credits and licenses, including Godot's.
-6. The N64 core's Angrylion renderer license is unconfirmed.
+1. The lair, the dragon, the fight, the ads.
+2. Settings and search have the new colors and lettering, but still Lemuroid's layout.
+3. A simple 2D menu for weak phones.
+4. A page in the app with the credits and licenses, including Godot's.
+5. The N64 core's Angrylion renderer license is unconfirmed.
 
 ## Waiting for the owner
 1. "PC Engine": keep it, change it to "TurboGrafx-16", or show both?
-2. The menu music.
 
 ## Fixed
+- Menu music with its own switch (build 6).
+- The ring under upright handhelds touched the name (build 6).
 - Game Boy also shows Game Boy Color games (build 5).
 - Tapping the host no longer makes him punch (build 5).
 - Names sat too low and there was no room for the ad: new menu (build 5).

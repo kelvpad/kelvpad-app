@@ -3,7 +3,7 @@
 class_name KelvpadMenuSound
 extends Node
 
-const MUSIC := "res://audio/menu_music.ogg"     # not chosen yet; without the file there is simply no music
+const MUSIC := "res://audio/menu_music.ogg"     # without the file there is simply no music
 const QUIET := -60.0
 const MUSIC_DB := -9.0
 const TICK_GAP_MS := 55                        # a fast spin ticks softly instead of rattling
@@ -44,7 +44,10 @@ func refresh() -> void:
 			_music.play()
 		_fade_to(MUSIC_DB, 0.9)
 	else:
+		if _fade:
+			_fade.kill()
 		_music.stop()
+	print("[KelvpadSound] music playing: ", _music.playing)
 
 
 func fade_out(seconds: float) -> void:

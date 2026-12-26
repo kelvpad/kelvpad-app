@@ -65,6 +65,7 @@ open_console() { # what to wait for in the log
 back_to_menu() { adb shell input keyevent KEYCODE_BACK; sleep 8
   front | grep -q Home3DActivity || fail "Back did not return to the 3D screen: $(front)"; }
 
+wait_log "music playing: true" 30 || echo "NOTE: the music does not play"
 wait_log "app ready behind the menu: true" 60 || echo "NOTE: the app was not started early"
 open_console "openSystem nes -> NES" || fail "OPEN did nothing"
 show 2a-opening; show 2b-opening
@@ -124,8 +125,10 @@ show 3h-menu-again
 tap 674 94; wait_log "openScreen settings" 15 || echo "NOTE: the settings button did nothing"
 sleep 8; show 4a-settings
 adb logcat -c
+tap_text "Music" || echo "NOTE: no Music switch in Settings"; sleep 2
 tap_text "Clicks" || echo "NOTE: no Clicks switch in Settings"
 sleep 3; show 4a-settings-clicks-off; back_to_menu
+wait_log "music playing: false" 10 && echo "Music switch turns the music off" || echo "NOTE: the music did not stop"
 wait_log "soundOn clicks false" 10 && echo "Clicks switch reaches the 3D menu" || echo "NOTE: Clicks switch not seen by the 3D menu"
 tap 596 94; wait_log "openScreen search" 15 || echo "NOTE: the search button did nothing"
 sleep 8; show 4b-search

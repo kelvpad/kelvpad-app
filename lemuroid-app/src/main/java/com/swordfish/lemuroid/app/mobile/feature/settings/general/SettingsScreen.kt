@@ -140,13 +140,11 @@ private fun SoundSettings() {
     LemuroidCardSettingsGroup(
         title = { Text(text = stringResource(id = R.string.kelvpad_settings_sound)) },
     ) {
-        if (KelvpadSound.HAS_MUSIC) {
-            LemuroidSettingsSwitch(
-                state = booleanPreferenceState(KelvpadSound.MUSIC, true),
-                title = { Text(text = stringResource(id = R.string.kelvpad_settings_music)) },
-                subtitle = { Text(text = stringResource(id = R.string.kelvpad_settings_music_description)) },
-            )
-        }
+        LemuroidSettingsSwitch(
+            state = booleanPreferenceState(KelvpadSound.MUSIC, true),
+            title = { Text(text = stringResource(id = R.string.kelvpad_settings_music)) },
+            subtitle = { Text(text = stringResource(id = R.string.kelvpad_settings_music_description)) },
+        )
         LemuroidSettingsSwitch(
             state = booleanPreferenceState(KelvpadSound.CLICKS, true),
             title = { Text(text = stringResource(id = R.string.kelvpad_settings_clicks)) },

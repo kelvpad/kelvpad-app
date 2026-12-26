@@ -172,3 +172,9 @@ by section 5(a) of the GNU General Public License version 3.
   menu can also play music with its own switch; the track is still to be chosen.
 - The menu uses the strip beside the camera hole now, so it lines up with the game list. Test builds get a "Graphics"
   button that restarts the menu with Godot's other renderer.
+
+## 2026-12-26: menu music (test build 6)
+
+- The menu plays its own music, with a switch in Settings, Sound. The track (`kelvpad-home/audio/menu_music.ogg`, 73
+  seconds, loops) was composed for Kelvpad in code, with no recordings or samples from anyone else.
+- Upright handhelds stand a little higher on the menu, so their ring no longer touches the name.
