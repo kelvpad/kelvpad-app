@@ -3,7 +3,7 @@
 Running list for the app, broken things first. Updated with every test build. The fighter has his own list in the
 owner's private `HANDOFF.md`; never put his files or pictures here.
 
-Last updated: 2026-12-25, after test build 3 (commit c9b1a80).
+Last updated: 2026-12-25, after test build 4 (commit 6ac4918).
 
 ## Broken or wrong
 1. "Game Boy" on the 3D menu opens only Game Boy games, not Game Boy Color.
@@ -14,7 +14,7 @@ Last updated: 2026-12-25, after test build 3 (commit c9b1a80).
 
 ## Not tested yet
 1. Playing a real game opened from the 3D menu, then coming back.
-2. Build 3 on the owner's phone: size of the two-line names, and Search and Settings staying sideways.
+2. Build 4 on the owner's phone: the upright menu, turning the phone back and forth, and the size of the two-line names.
 3. A cheaper phone.
 4. A controller on the 3D menu.
 
@@ -31,6 +31,7 @@ Last updated: 2026-12-25, after test build 3 (commit c9b1a80).
 ## Fixed
 - Long names covered the console (build 3).
 - Godot's opening picture (build 3).
-- The game list turned vertical when opened from the 3D menu (build 3).
+- The 3D menu only worked sideways. It now has an upright layout, and the menu and game list turn with the phone (build 4).
+- Taps just below a name were missed (build 4).
 - Tapping a console did nothing on Android: two parts shared one name (build 1).
 - The 3D screen closed when Android rebuilt its window while starting (build 1).
