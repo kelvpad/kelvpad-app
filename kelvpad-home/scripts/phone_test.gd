@@ -24,6 +24,7 @@ var host_position := Vector3.ZERO
 var host: Node3D
 var _speed: Label
 var _run: Button
+var _graphics: Button                # restarts the menu with Godot's other renderer, to compare
 var _page: Control
 var _blocker: Control                # catches taps during the test, so the list does not react
 var _extras: Array[Node3D] = []
@@ -63,6 +64,12 @@ func _ready() -> void:
 	_speed.add_theme_font_size_override("font_size", 24)
 	_speed.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
 	box.add_child(_speed)
+	if OS.get_name() == "Android":
+		var light := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+		_graphics = _button("Graphics: light" if light else "Graphics: full", KelvpadBridge.switch_graphics)
+		_graphics.custom_minimum_size = Vector2(190, 52)
+		_graphics.add_theme_font_size_override("font_size", 20)
+		box.add_child(_graphics)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_opening_ms = int(KelvpadBridge.phone_info().get("since_start_ms", -1))

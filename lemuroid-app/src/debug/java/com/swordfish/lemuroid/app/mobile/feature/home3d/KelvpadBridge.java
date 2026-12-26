@@ -119,6 +119,23 @@ public class KelvpadBridge extends GodotPlugin {
         return activity == null ? "" : prefs(activity).getString(LAST, "");
     }
 
+    static boolean fullGraphics(Context context) {
+        return prefs(context).getBoolean("full_graphics", false);
+    }
+
+    /** Restarts the 3D screen with Godot's other renderer ("light" is the normal one). */
+    @UsedByGodot
+    public void switchGraphics() {
+        Activity activity = getActivity();
+        if (!(activity instanceof Home3DActivity)) {
+            return;
+        }
+        boolean full = !fullGraphics(activity);
+        Log.i("KelvpadHome3D", "switchGraphics full=" + full);
+        prefs(activity).edit().putBoolean("full_graphics", full).commit();
+        runOnUiThread(((Home3DActivity) activity)::restart);
+    }
+
     /** Facts for the test results page, as JSON. Stays on the phone unless the user presses Share. */
     @UsedByGodot
     public String phoneInfo() {

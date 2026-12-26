@@ -35,23 +35,20 @@ wait_log "KelvpadPerf" 180 || fail "the 3D screen did not start drawing"
 sleep 5
 unblock
 show 1-home
-# How much of the picture above the buttons is really drawn? A missing fighter leaves it black.
+# Is a console really drawn? The NES is light grey-pink; nothing else in its place is that bright.
 drawn() { python3 -c "
 import sys; from PIL import Image
-i=Image.open(sys.argv[1]).convert('L'); w,h=i.size; i=i.crop((0,int(h*.13),w,int(h*.70))); p=i.tobytes()
-print(sum(v>26 for v in p)*100//len(p))" "smoke/$1.png"; }
-echo "drawn: $(drawn 1-home) percent"
-if [ "$(drawn 1-home)" -lt 15 ]; then
+i=Image.open(sys.argv[1]).convert('RGB'); w,h=i.size; i=i.crop((0,int(h*.55),w,int(h*.75))); p=i.tobytes()
+n=len(p)//3; print(sum(p[k*3]>130 and p[k*3+1]>110 and p[k*3+2]>110 for k in range(n))*100//n)" "smoke/$1.png"; }
+echo "console drawn: $(drawn 1-home) percent"
+if [ "$(drawn 1-home)" -lt 5 ]; then
   echo "THE 3D PICTURE IS MISSING. Trying other settings:"
-  adb logcat -d | grep -E " godot " | grep -vE "KelvpadPerf" | cut -c1-260 | head -40
-  for try in "glow" "no-edges" "plain-back" "no-shadows" "no-edges,plain-back,no-shadows"; do
+  adb logcat -d | grep -i "godot" | grep -vE "KelvpadPerf" | cut -c1-260 | head -40
+  for try in "++,no-edges" "++,ten-bit" "--rendering-method,mobile"; do
     adb shell am force-stop $PKG; sleep 2; adb logcat -c
-    adb shell am start -n "$PKG/$ACT" --esa command_line_params "++,$try" > /dev/null
-    wait_log "KelvpadPerf" 120; sleep 6; show "try-${try//,/-}"; echo "drawn with $try: $(drawn "try-${try//,/-}") percent"
+    adb shell am start -n "$PKG/$ACT" --esa command_line_params "$try" > /dev/null
+    wait_log "KelvpadPerf" 120; sleep 6; show "try-${try##*,}"; echo "console drawn with ${try##*,}: $(drawn "try-${try##*,}") percent"
   done
-  adb shell am force-stop $PKG; sleep 2; adb logcat -c
-  adb shell am start -n "$PKG/$ACT" --esa command_line_params "--rendering-method,mobile" > /dev/null
-  wait_log "KelvpadPerf" 120; sleep 6; show try-mobile; echo "drawn with the older renderer: $(drawn try-mobile) percent"
   fail "the fighter and consoles are not drawn"
 fi
 # The menu's canvas is 740 wide when the phone is held upright (see menu.gd); 360 real dots here.
@@ -164,6 +161,12 @@ wait_log "shareText" 40 || fail "Share did nothing"
 sleep 8
 show 8-share
 adb shell pidof "$PKG:home3d" || fail "the 3D screen stopped during the test"
+adb shell input keyevent KEYCODE_BACK; sleep 4
+tap "740-34-95" 128; sleep 4                 # Close the results page
+show 9-results-closed
+tap 129 210; wait_log "switchGraphics full=true" 20 || echo "NOTE: the Graphics button did nothing"
+sleep 45; unblock; show 9-full-graphics; echo "console drawn with full graphics: $(drawn 9-full-graphics) percent"
+adb logcat -d | grep -E "Vulkan|OpenGL API|ERROR" | cut -c1-200 | tail -8
 log
 if grep -qE "FATAL EXCEPTION|SCRIPT ERROR" smoke/logcat.txt; then fail "errors in the log"; fi
 grep "KelvpadPerf" smoke/logcat.txt | tail -5

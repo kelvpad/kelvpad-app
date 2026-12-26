@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.WindowManager;
 import android.widget.Toast;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -50,12 +51,27 @@ public class Home3DActivity extends GodotActivity {
             return;
         }
         engineUsed = true;
+        useWholeScreen();
+    }
+
+    /** Test builds: closes the 3D screen and opens it again, for example with the other renderer. */
+    void restart() {
+        triggerRebirth(null, new Intent(this, Home3DActivity.class));
+    }
+
+    private void useWholeScreen() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams look = getWindow().getAttributes();
+            look.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(look);
+        }
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
+            useWholeScreen();
             // Full screen; a swipe from the edge shows the bars for a moment.
             WindowInsetsControllerCompat bars =
                     WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
@@ -79,6 +95,12 @@ public class Home3DActivity extends GodotActivity {
         args.add("res://" + PACK);
         // hides the status and navigation bars
         args.add("--fullscreen");
+        // use the strip beside the camera hole too, like the game list does, so the two pages line up
+        args.add("--edge_to_edge");
+        if (KelvpadBridge.fullGraphics(this)) {
+            args.add("--rendering-method");
+            args.add("mobile");
+        }
         args.addAll(super.getCommandLine());
         return args;
     }

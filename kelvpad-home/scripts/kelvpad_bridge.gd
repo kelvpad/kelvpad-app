@@ -7,6 +7,7 @@
 #   soundOn(what: String)    -> whether "clicks" or "music" is switched on in Settings
 #   lastSystem(): String     -> the key of the console played last, or ""
 # and, for the "Run test" button in test builds:
+#   switchGraphics()         -> restarts the 3D screen with the other renderer
 #   phoneInfo(): String      -> phone model, memory, heat, opening time and recent crashes, as JSON
 #   shareText(text: String)  -> opens Android's share menu
 # On a computer (editor, tests) there is no plugin, so calls are just printed.
@@ -43,6 +44,13 @@ static func open_screen(screen: String) -> void:
 static func sound_on(what: String) -> bool:
 	var p := _plugin()
 	return p == null or OS.get_name() != "Android" or bool(p.call("soundOn", what))
+
+
+## Test builds: restarts the 3D screen with the other renderer.
+static func switch_graphics() -> void:
+	var p := _plugin()
+	if p:
+		p.call("switchGraphics")
 
 
 static func last_system() -> String:

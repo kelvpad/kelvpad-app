@@ -59,6 +59,9 @@ var _busy := false
 
 
 func _ready() -> void:
+	# Picks the plain 8-bit picture format. The default 10-bit one stays black in Android's emulator (Godot issue
+	# 74828), so we could not check the menu there. The background is drawn over everything either way.
+	get_viewport().transparent_bg = true
 	_build_world()
 	host = KelvpadMannequinFighter.new()
 	host.position = HOST_POS
@@ -88,17 +91,10 @@ func _ready() -> void:
 ## a phone cannot draw.
 func _try_settings() -> void:
 	var args := OS.get_cmdline_user_args()
-	var env: Environment = find_children("*", "WorldEnvironment", true, false)[0].environment
 	if "no-edges" in args:
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
-	if "glow" in args:
-		env.glow_enabled = true
-	if "plain-back" in args:
-		env.background_mode = Environment.BG_COLOR
-		env.background_color = DARK
-	if "no-shadows" in args:
-		for l in find_children("*", "DirectionalLight3D", true, false):
-			l.shadow_enabled = false
+	if "ten-bit" in args:
+		get_viewport().transparent_bg = false
 
 
 func selected() -> int:
@@ -295,7 +291,7 @@ func _build_ui() -> void:
 	_edges = TextureRect.new()       # the row fades into the dark at both ends
 	_edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_edges.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	var dim := Color(DARK, 0.92)
+	var dim := Color8(1, 1, 6, 235)
 	var clear := Color(dim, 0.0)
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.26, 0.74, 1.0])

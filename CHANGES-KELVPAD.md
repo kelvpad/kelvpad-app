@@ -169,3 +169,6 @@ by section 5(a) of the GNU General Public License version 3.
 - Soft clicks (`KelvpadSound.kt`, `menu_sound.gd`) when swiping, tapping and opening, with a switch in Settings, Sound.
   The two sounds (`kelvpad-home/audio/`, `res/raw/kelvpad_click.wav`) were made for Kelvpad with a short script. The
   menu can also play music with its own switch; the track is still to be chosen.
+- The menu draws into an 8-bit picture, because Android's emulator leaves the default 10-bit one black; it also uses the
+  strip beside the camera hole now, so it lines up with the game list. Test builds get a "Graphics" button that
+  restarts the menu with Godot's other renderer.
