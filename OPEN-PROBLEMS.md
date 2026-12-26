@@ -10,9 +10,11 @@ Last updated: 2026-12-25, after test build 4 (commit 6ac4918).
 2. The 3D screen uses too much memory on the owner's phone (Galaxy S23 Ultra): 942 MB in build 4. Graphics takes 449 to
    704 MB of it, but our own 3D pictures and shapes only 156 MB. The rest of the engine takes about 330 MB. Bring it down.
 3. Tapping the host on the menu makes him punch. The owner wants it gone: fighting belongs behind the FIGHT button.
-4. Short hiccup the first time more fighters appear (44 FPS for a moment, then a steady 60).
-5. Short black screen before the Kelvpad logo.
-6. One library (`libandroidx.graphics.path.so`) fails the 16 KB check. It was there before the 3D screen. Fix before release.
+4. Upright menu: the names sit too low, and there is no room kept for the ad banner at the bottom. Move the names up,
+   and keep every button well clear of the ad.
+5. Short hiccup the first time more fighters appear (44 FPS for a moment, then a steady 60).
+6. Short black screen before the Kelvpad logo.
+7. One library (`libandroidx.graphics.path.so`) fails the 16 KB check. It was there before the 3D screen. Fix before release.
 
 ## Not tested yet
 1. Playing a real game opened from the 3D menu, then coming back.
