@@ -108,7 +108,11 @@ show 3h-menu-again
 
 # the two round buttons
 tap 674 94; wait_log "openScreen settings" 15 || echo "NOTE: the settings button did nothing"
-sleep 8; show 4a-settings; back_to_menu
+sleep 8; show 4a-settings
+adb logcat -c
+tap_text "Clicks" || echo "NOTE: no Clicks switch in Settings"
+sleep 3; show 4a-settings-clicks-off; back_to_menu
+wait_log "soundOn clicks false" 10 && echo "Clicks switch reaches the 3D menu" || echo "NOTE: Clicks switch not seen by the 3D menu"
 tap 596 94; wait_log "openScreen search" 15 || echo "NOTE: the search button did nothing"
 sleep 8; show 4b-search
 adb shell input keyevent KEYCODE_BACK; sleep 4          # the first Back may only close the keyboard

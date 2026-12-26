@@ -14,6 +14,7 @@ import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.main.MainRoute
 import com.swordfish.lemuroid.app.mobile.feature.main.navigateToRoute
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
+import com.swordfish.lemuroid.app.shared.sound.KelvpadSound
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
@@ -53,6 +54,7 @@ fun SettingsScreen(
             indexingInProgress = indexingInProgress,
             scanInProgress = scanInProgress,
         )
+        SoundSettings()
         GeneralSettings()
         InputSettings(navController = navController)
         MiscSettings(
@@ -129,6 +131,26 @@ private fun InputSettings(navController: NavController) {
                 Text(text = stringResource(id = R.string.settings_description_gamepad_settings))
             },
             onClick = { navController.navigateToRoute(MainRoute.SETTINGS_INPUT_DEVICES) },
+        )
+    }
+}
+
+@Composable
+private fun SoundSettings() {
+    LemuroidCardSettingsGroup(
+        title = { Text(text = stringResource(id = R.string.kelvpad_settings_sound)) },
+    ) {
+        if (KelvpadSound.HAS_MUSIC) {
+            LemuroidSettingsSwitch(
+                state = booleanPreferenceState(KelvpadSound.MUSIC, true),
+                title = { Text(text = stringResource(id = R.string.kelvpad_settings_music)) },
+                subtitle = { Text(text = stringResource(id = R.string.kelvpad_settings_music_description)) },
+            )
+        }
+        LemuroidSettingsSwitch(
+            state = booleanPreferenceState(KelvpadSound.CLICKS, true),
+            title = { Text(text = stringResource(id = R.string.kelvpad_settings_clicks)) },
+            subtitle = { Text(text = stringResource(id = R.string.kelvpad_settings_clicks_description)) },
         )
     }
 }

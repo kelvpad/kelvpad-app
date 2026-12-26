@@ -4,6 +4,7 @@
 #   openSystem(key: String)  -> opens the game list for that console (a KelvpadSystems key; "gb" means Game Boy
 #                               and Game Boy Color together, "ngp" both Neo Geo Pockets, "ws" both WonderSwans)
 #   openScreen(name: String) -> opens the app's "search" or "settings" screen
+#   soundOn(what: String)    -> whether "clicks" or "music" is switched on in Settings
 #   lastSystem(): String     -> the key of the console played last, or ""
 # and, for the "Run test" button in test builds:
 #   phoneInfo(): String      -> phone model, memory, heat, opening time and recent crashes, as JSON
@@ -36,6 +37,12 @@ static func open_screen(screen: String) -> void:
 		p.call("openScreen", screen)
 	else:
 		print("[KelvpadBridge] open screen: ", screen)
+
+
+## Whether the user has "clicks" or "music" switched on in Settings.
+static func sound_on(what: String) -> bool:
+	var p := _plugin()
+	return p == null or not p.has_method("soundOn") or bool(p.call("soundOn", what))
 
 
 static func last_system() -> String:

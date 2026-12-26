@@ -24,6 +24,7 @@ const OPEN_SECONDS := 0.38
 var camera: Camera3D
 var host: KelvpadMannequinFighter
 var backdrop: KelvpadMenuBackdrop
+var sound: KelvpadMenuSound
 var scroll := 0.0                    # which console is in the middle; may run past the ends, the row loops
 var target := 0
 
@@ -64,6 +65,8 @@ func _ready() -> void:
 	host = KelvpadMannequinFighter.new()
 	host.position = HOST_POS
 	add_child(host)
+	sound = KelvpadMenuSound.new()
+	add_child(sound)
 	_build_row()
 	_build_ui()
 	var last := KelvpadBridge.last_system()
@@ -299,15 +302,17 @@ func _build_ui() -> void:
 	_open = _pill("OPEN", true)
 	_open.pressed.connect(open_selected)
 	_fight = _pill("FIGHT", false)
-	_fight.pressed.connect(func(): _say("The fight is coming soon"))
+	_fight.pressed.connect(func():
+		sound.click()
+		_say("The fight is coming soon"))
 	for step in [-1, 1]:
 		var a := _icon_button(_draw_arrow.bind(step), false)
 		a.pressed.connect(func(): _step(step))
 		_arrows.append(a)
 	var search := _icon_button(_draw_search, true)
-	search.pressed.connect(func(): KelvpadBridge.open_screen("search"))
+	search.pressed.connect(_open_screen.bind("search"))
 	var settings := _icon_button(_draw_settings, true)
-	settings.pressed.connect(func(): KelvpadBridge.open_screen("settings"))
+	settings.pressed.connect(_open_screen.bind("settings"))
 	_round = [search, settings]
 	_ad = Panel.new()
 	var s := StyleBoxFlat.new()
@@ -497,6 +502,7 @@ func _choose(place: int) -> void:
 		return
 	target = place
 	_show_name()
+	sound.click()
 	if OS.get_name() == "Android":
 		Input.vibrate_handheld(12)
 
@@ -532,10 +538,18 @@ func _say(text: String) -> void:
 
 # --- into the game list and back ---
 
+func _open_screen(screen: String) -> void:
+	if not _busy:
+		sound.click()
+		KelvpadBridge.open_screen(screen)
+
+
 func open_selected() -> void:
 	if _busy:
 		return
 	_busy = true
+	sound.open()
+	sound.fade_out(OPEN_SECONDS)
 	var key := String(KelvpadSystems.LIST[selected()]["key"])
 	var tw := create_tween()
 	tw.tween_property(self, "_opening", 1.0, OPEN_SECONDS)
@@ -553,8 +567,11 @@ func _come_back() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_RESUMED and _busy and _opening >= 1.0:
-		_come_back()
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		if sound:
+			sound.refresh()
+		if _busy and _opening >= 1.0:
+			_come_back()
 
 
 func _process(delta: float) -> void:

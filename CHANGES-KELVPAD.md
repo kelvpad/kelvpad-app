@@ -166,3 +166,6 @@ by section 5(a) of the GNU General Public License version 3.
 - New font: Montserrat Light and Medium (SIL Open Font License 1.1).
 - `scripts/make-test-game.py`: writes a tiny Game Boy program of our own, so the emulator check can play something.
 - `CLAUDE.md`: the owner's decisions about the menu, the fight, the lair, the ads and the prize wheel.
+- Soft clicks (`KelvpadSound.kt`, `menu_sound.gd`) when swiping, tapping and opening, with a switch in Settings, Sound.
+  The two sounds (`kelvpad-home/audio/`, `res/raw/kelvpad_click.wav`) were made for Kelvpad with a short script. The
+  menu can also play music with its own switch; the track is still to be chosen.

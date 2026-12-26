@@ -247,6 +247,13 @@
     <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
 
 
+    <!-- Kelvpad sounds -->
+    <string name="kelvpad_settings_sound">Sound</string>
+    <string name="kelvpad_settings_music">Music</string>
+    <string name="kelvpad_settings_music_description">Plays on the main menu</string>
+    <string name="kelvpad_settings_clicks">Clicks</string>
+    <string name="kelvpad_settings_clicks_description">Soft sounds when you tap and swipe</string>
+
     <!-- Kelvpad game list -->
     <string name="kelvpad_games_all">All</string>
     <string name="kelvpad_games_recent">Recent</string>

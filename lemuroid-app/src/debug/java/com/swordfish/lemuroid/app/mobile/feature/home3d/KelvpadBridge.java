@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.util.Log;
 import com.swordfish.lemuroid.app.mobile.feature.main.MainActivity;
+import com.swordfish.lemuroid.app.shared.sound.KelvpadSound;
 import com.swordfish.lemuroid.lib.library.MetaSystemID;
 import org.godotengine.godot.Godot;
 import org.godotengine.godot.plugin.GodotPlugin;
@@ -97,6 +98,18 @@ public class KelvpadBridge extends GodotPlugin {
                             }
                         })
                 .start();
+    }
+
+    /** Whether "clicks" or "music" is switched on in Settings. */
+    @UsedByGodot
+    public boolean soundOn(String what) {
+        Activity activity = getActivity();
+        boolean on =
+                activity == null
+                        || KelvpadSound.isOn(
+                                activity, what.equals("music") ? KelvpadSound.MUSIC : KelvpadSound.CLICKS);
+        Log.i("KelvpadHome3D", "soundOn " + what + " " + on);
+        return on;
     }
 
     /** The console opened last from this screen, or an empty text. */

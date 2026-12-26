@@ -112,6 +112,7 @@ import com.swordfish.lemuroid.BuildConfig
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.KelvpadColors
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.KelvpadFont
+import com.swordfish.lemuroid.app.shared.sound.rememberKelvpadClick
 import com.swordfish.lemuroid.lib.library.MetaSystemID
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import kotlinx.coroutines.launch
@@ -181,7 +182,9 @@ fun KelvpadGamesScreen(
             }
         }
     }
+    val click = rememberKelvpadClick()
     val back: () -> Unit = {
+        click()
         if (searching) {
             searching = false
             query = ""
@@ -197,16 +200,24 @@ fun KelvpadGamesScreen(
                 .fillMaxSize()
                 .background(KelvpadColors.Dark),
     ) {
-        val tall = maxHeight > maxWidth
-        val spot = consoleSpot(maxWidth, maxHeight)
+        // named here because rows and columns inside may not read the outer box's size
+        val screenWidth = maxWidth
+        val screenHeight = maxHeight
+        val tall = screenHeight > screenWidth
+        val spot = consoleSpot(screenWidth, screenHeight)
         val header: @Composable () -> Unit = {
             GamesHeader(
                 metaSystem = metaSystem,
                 count = games?.size,
-                titleSize = if (tall) 0.072f * maxWidth else 0.075f * maxHeight,
+                titleSize = if (tall) 0.072f * screenWidth else 0.075f * screenHeight,
             )
         }
-        val tabs: @Composable () -> Unit = { GamesTabs(tab) { tabIndex = it.ordinal } }
+        val tabs: @Composable () -> Unit = {
+            GamesTabs(tab) {
+                click()
+                tabIndex = it.ordinal
+            }
+        }
         val grid: @Composable (Modifier, PaddingValues, (@Composable () -> Unit)?) -> Unit = { modifier, padding, top ->
             GamesGrid(
                 modifier = modifier,
@@ -225,9 +236,15 @@ fun KelvpadGamesScreen(
                         onChooseFolder = onChooseFolder,
                     )
                 },
-                onGameClick = onGameClick,
+                onGameClick = {
+                    click()
+                    onGameClick(it)
+                },
                 onGameLongClick = onGameLongClick,
-                onGameFavoriteToggle = onGameFavoriteToggle,
+                onGameFavoriteToggle = { game, isFavorite ->
+                    click()
+                    onGameFavoriteToggle(game, isFavorite)
+                },
             )
         }
 
@@ -245,7 +262,7 @@ fun KelvpadGamesScreen(
         ) {
             if (tall) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    val headerHeight = 0.60f * maxWidth
+                    val headerHeight = 0.60f * screenWidth
                     grid(
                         Modifier.weight(1f),
                         PaddingValues(start = 22.dp, end = 22.dp, top = if (searching) 120.dp else 0.dp, bottom = 24.dp),
@@ -269,16 +286,16 @@ fun KelvpadGamesScreen(
                             }
                         },
                     )
-                    AdSpace(height = 104f / 740f * maxWidth, visible = !searching)
+                    AdSpace(height = 104f / 740f * screenWidth, visible = !searching)
                 }
             } else {
                 Row(modifier = Modifier.fillMaxSize()) {
                     Column(
                         modifier =
                             Modifier
-                                .width(0.68f * maxHeight)
+                                .width(0.68f * screenHeight)
                                 .fillMaxHeight()
-                                .padding(start = 0.10f * maxHeight),
+                                .padding(start = 0.10f * screenHeight),
                     ) {
                         Spacer(modifier = Modifier.height(spot.center.y + 0.6f * spot.box.height))
                         header()
@@ -291,7 +308,7 @@ fun KelvpadGamesScreen(
                             PaddingValues(start = 12.dp, end = 24.dp, top = 74.dp, bottom = 20.dp),
                             null,
                         )
-                        AdSpace(height = 104f / 740f * maxHeight, visible = !searching)
+                        AdSpace(height = 104f / 740f * screenHeight, visible = !searching)
                     }
                 }
             }
@@ -324,7 +341,10 @@ fun KelvpadGamesScreen(
             query = query,
             onQueryChange = { query = it },
             onBack = back,
-            onSearch = { searching = true },
+            onSearch = {
+                click()
+                searching = true
+            },
         )
 
         if (working) {
