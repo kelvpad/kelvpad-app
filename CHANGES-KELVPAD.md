@@ -188,3 +188,6 @@ by section 5(a) of the GNU General Public License version 3.
 - The music goes on through the game lists, search and settings, and only stops for a game or when Kelvpad is not on
   screen. The app itself plays it now (`KelvpadMusic.kt`; the file moved to `res/raw/kelvpad_menu_music.ogg`), and the
   3D menu tells it when it shows or hides (`MenuLink.java`, `MenuLinkProvider.java`, which replaces `WarmUpProvider`).
+- Menu music picked by the owner: "Carried Still" by Oraeth, from Pixabay (track 374547, Pixabay Content License: free for
+  commercial use inside a work, no credit needed, not to be handed out by itself). Kept encrypted in `locked-assets/` and
+  unlocked at build time; builds without the key play our own track.

@@ -32,3 +32,5 @@ Owned asset folders are listed here as they are added.
   pictures of the 3D console models
 - `lemuroid-app/src/main/res/raw/kelvpad_menu_music.ogg`: the menu music
 - `kelvpad-home/audio/click.wav`, `open.wav` and `lemuroid-app/src/main/res/raw/kelvpad_click.wav`: menu sounds
+
+Not ours: "Carried Still" by Oraeth, the menu music (Pixabay Content License). See `locked-assets/README.md`.

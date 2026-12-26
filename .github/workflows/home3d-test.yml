@@ -69,6 +69,11 @@ jobs:
           if grep -q "SCRIPT ERROR" pack.log; then cat pack.log; exit 1; fi
           tail -1 pack.log
 
+      - name: Unlock the menu music
+        env:
+          KELVPAD_ASSETS_KEY: ${{ secrets.KELVPAD_ASSETS_KEY }}
+        run: scripts/unlock-assets.sh
+
       - name: Build the emulator app
         run: |
           chmod +x gradlew
