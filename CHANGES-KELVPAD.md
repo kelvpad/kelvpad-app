@@ -141,3 +141,4 @@ by section 5(a) of the GNU General Public License version 3.
 - After the owner's first try on his phone: long console names split onto two lines when selected, so they never cover
   the console (which now stands clear of the name on every screen shape); the Kelvpad logo replaces the Godot opening
   picture; the game list stays sideways when it is opened from the 3D screen.
+- `OPEN-PROBLEMS.md`: running list of open problems in the app (owner's request).
