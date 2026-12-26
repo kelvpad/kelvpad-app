@@ -15,7 +15,7 @@
             android:icon="@mipmap/lemuroid_launcher"
             android:label="Kelvpad 3D test"
             android:process=":home3d"
-            android:screenOrientation="userLandscape"
+            android:screenOrientation="fullUser"
             android:taskAffinity="site.kelvpad.home3d"
             android:theme="@style/LemuroidMaterialTheme.Game">
             <intent-filter>

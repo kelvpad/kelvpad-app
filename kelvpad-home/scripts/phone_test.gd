@@ -5,7 +5,7 @@
 class_name KelvpadPhoneTest
 extends CanvasLayer
 
-const TEST_VERSION := 3
+const TEST_VERSION := 4
 const SETTLE_SECONDS := 1.5
 const MEASURE_SECONDS := 4.0
 const REAL_FIGHTER_LEVEL := 4        # four mannequins are about as detailed as the real fighter
@@ -54,8 +54,8 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	box.offset_top = 20
-	box.offset_right = -70
+	box.offset_top = 90 if _is_tall() else 20      # below the camera hole
+	box.offset_right = -34 if _is_tall() else -70
 	add_child(box)
 	_run = _button("Run test", _start)
 	box.add_child(_run)
@@ -76,7 +76,7 @@ func _button(text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(220, 76)
+	b.custom_minimum_size = Vector2(190, 76)
 	b.add_theme_font_size_override("font_size", 32)
 	for state in ["normal", "hover", "pressed"]:
 		var s := StyleBoxFlat.new()
@@ -352,9 +352,9 @@ func _show_results(levels: Dictionary, base: Dictionary, effects: Dictionary, be
 	var outer := MarginContainer.new()
 	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right"]:
-		outer.add_theme_constant_override("margin_" + side, 90)
+		outer.add_theme_constant_override("margin_" + side, 34 if _is_tall() else 90)
 	for side in ["top", "bottom"]:
-		outer.add_theme_constant_override("margin_" + side, 28)
+		outer.add_theme_constant_override("margin_" + side, 90 if _is_tall() else 28)
 	_page.add_child(outer)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 14)
@@ -368,7 +368,8 @@ func _show_results(levels: Dictionary, base: Dictionary, effects: Dictionary, be
 	top.add_child(title)
 	top.add_child(_button("Share", func(): KelvpadBridge.share_text(_report)))
 	top.add_child(_button("Close", _close_page))
-	var columns := HBoxContainer.new()
+	var columns := BoxContainer.new()
+	columns.vertical = _is_tall()
 	columns.add_theme_constant_override("separation", 70)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rows.add_child(columns)
@@ -407,10 +408,17 @@ func _show_results(levels: Dictionary, base: Dictionary, effects: Dictionary, be
 		bar.custom_minimum_size = Vector2(440.0 * clampf(c[1] / most, 0.0, 1.0) if c[1] > small else 4.0, 8)
 		bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		right.add_child(bar)
-	rows.add_child(_text("Press Share and send this to Claude. Nothing is sent unless you do.", 24, ICE))
+	var note := _text("Press Share and send this to Claude. Nothing is sent unless you do.", 24, ICE)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(note)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	print("[KelvpadTest] results page shown")
+
+
+func _is_tall() -> bool:
+	var screen := get_viewport().get_visible_rect().size
+	return screen.y > screen.x
 
 
 func _text(text: String, font_size: int, color: Color) -> Label:

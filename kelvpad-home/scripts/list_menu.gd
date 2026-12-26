@@ -11,6 +11,13 @@ const HOST_POS := Vector3(0.95, 0, 0)
 const CAMERA_POS := Vector3(0.3, 1.32, 1.4)
 const CAMERA_LOOK := Vector3(0.5, 1.4, 0.0)
 const CONSOLE_POS := Vector3(0.1, 1.42, 0.5)
+# phone held upright: the host fills the top, the names and the console sit below him near the thumb
+const TALL_CAMERA_POS := Vector3(0.62, 1.2, 2.3)
+const TALL_CAMERA_LOOK := Vector3(0.84, 1.03, 0.0)
+const TALL_LIST_CENTER := 0.755   # the selected name, from the top of the screen
+const TALL_LIST_TOP := 0.57
+const SHORT_SIDE := 740
+const LONG_SIDE := 1600
 
 var camera: Camera3D
 var host: KelvpadMannequinFighter
@@ -21,6 +28,8 @@ var _console: KelvpadConsoleModel
 var _time := 0.0
 var _opening := false
 var _open_key := ""
+var _tall := false
+var _shade: MeshInstance3D       # darkens the host's legs behind the names when the phone is upright
 
 
 func _ready() -> void:
@@ -28,12 +37,15 @@ func _ready() -> void:
 	host = KelvpadMannequinFighter.new()
 	host.position = HOST_POS
 	add_child(host)
-	host.turn_to(-0.95)   # turned toward the list, three-quarter view
 	showcase = Node3D.new()
 	showcase.position = CONSOLE_POS
 	showcase.rotation.x = 0.5   # tipped toward the camera so its top and screen show
 	add_child(showcase)
+	_build_shade()
 	_build_ui()
+	get_window().size_changed.connect(_fit_screen)
+	_fit_screen()
+	host.rotation.y = -0.55 if _tall else -0.95
 	wheel.items = KelvpadSystems.LIST
 	var last := KelvpadBridge.last_system()
 	for i in KelvpadSystems.LIST.size():
@@ -129,11 +141,58 @@ func _process(delta: float) -> void:
 		_console.label.visible = false
 
 
+## Lays the menu out for the way the phone is held. Runs at the start and every time the phone turns.
+func _fit_screen() -> void:
+	var window := get_window()
+	_tall = window.size.y > window.size.x
+	window.content_scale_size = Vector2i(SHORT_SIDE, LONG_SIDE) if _tall else Vector2i(LONG_SIDE, SHORT_SIDE)
+	camera.position = TALL_CAMERA_POS if _tall else CAMERA_POS
+	camera.look_at(TALL_CAMERA_LOOK if _tall else CAMERA_LOOK)
+	host.turn_to(-0.55 if _tall else -0.95)   # turned toward the list, three-quarter view
+	_shade.visible = _tall
+	wheel.center_ratio = TALL_LIST_CENTER if _tall else 0.5
+	wheel.list_width_ratio = 1.0 if _tall else 0.62
+	wheel.left_margin = 26.0 if _tall else 0.0
+
+
 ## Keeps the console just right of the red brush stroke on every screen shape.
 func _place_console() -> void:
-	var depth := (CONSOLE_POS - camera.global_position).dot(-camera.global_basis.z)
-	var y := camera.unproject_position(CONSOLE_POS).y
+	var screen := get_viewport().get_visible_rect().size
+	wheel.top_limit = screen.y * TALL_LIST_TOP if _tall else -1000.0
+	var depth := (CONSOLE_POS - CAMERA_POS).dot((CAMERA_LOOK - CAMERA_POS).normalized())
+	var y := screen.y * (TALL_LIST_CENTER - 0.015) if _tall else camera.unproject_position(CONSOLE_POS).y
+	# the same size on the screen both ways: upright, the view is taller, so the same size means a smaller model
+	showcase.scale = Vector3.ONE * (float(SHORT_SIDE) / screen.y if _tall else 1.0)
 	showcase.position = camera.project_position(Vector2(wheel.brush_right() + 125.0, y), depth)
+
+
+## A navy fade between the host and the console, fixed to the camera.
+func _build_shade() -> void:
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.47, 0.60, 1.0])
+	var clear := KelvpadInkBackground.NAVY
+	clear.a = 0.0
+	var full := KelvpadInkBackground.NAVY
+	full.a = 0.94
+	fade.colors = PackedColorArray([clear, clear, full, full])
+	var texture := GradientTexture2D.new()
+	texture.gradient = fade
+	texture.fill_from = Vector2(0, 0)
+	texture.fill_to = Vector2(0, 1)
+	texture.width = 4
+	texture.height = 256
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_texture = texture
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * 2.0 * 1.3 * tan(deg_to_rad(camera.fov * 0.5))   # exactly as tall as the view
+	_shade = MeshInstance3D.new()
+	_shade.mesh = quad
+	_shade.material_override = material
+	_shade.position = Vector3(0, 0, -1.3)
+	_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	camera.add_child(_shade)
 
 
 func _on_selection_changed(i: int) -> void:

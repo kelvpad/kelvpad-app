@@ -30,14 +30,15 @@ for t in 1 2 3; do sleep 3; show "0-opening-$t"; done
 wait_log "KelvpadPerf" 180 || fail "the 3D screen did not start drawing"
 sleep 5
 show 1-home
-W=800; H=360
+W=360; H=800      # the emulator is held upright; the canvas is then 740 wide (see list_menu.gd)
+at() { python3 -c "print(round(($1)*$W/740))"; }
 front | grep -q Home3DActivity || fail "the 3D screen is not in front: $(front)"
 
-# the selected name (NES) sits on the left, a little above the middle
-# (tried a few times: without a graphics chip the emulator draws only about 3 pictures a second)
+# the selected name (NES) sits below the middle on the left
+# (tried a few times: without a graphics chip the emulator draws only a few pictures a second)
 for try in 1 2 3 4 5; do
   echo "tap $try"
-  adb shell input tap $((W * 15 / 100)) $((H * 42 / 100))
+  adb shell input tap "$(at 150)" $((H * 74 / 100))
   wait_log "openSystem nes -> NES" 15 && break
 done
 wait_log "openSystem nes -> NES" 1 || fail "tapping the console did nothing"
@@ -51,12 +52,16 @@ show 3-back
 front | grep -q Home3DActivity || fail "Back did not return to the 3D screen: $(front)"
 adb shell pidof "$PKG:home3d" || fail "the 3D screen stopped running"
 
+# turn the phone: the 3D screen must turn with it and keep running
+PID=$(adb shell pidof "$PKG:home3d")
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1; sleep 15; show 3b-turned-sideways
+adb shell settings put system user_rotation 0; sleep 15; show 3c-turned-back
+[ "$PID" = "$(adb shell pidof "$PKG:home3d")" ] || fail "the 3D screen restarted when the phone turned"
+
 # the test button: run the whole test, look at the results page, open the share menu
-CANVAS_H=740
-at() { python3 -c "print(round(($1)*$H/$CANVAS_H))"; }
-WC=$(python3 -c "print($W*$CANVAS_H/$H)")   # the canvas is always 740 high; its width follows the screen
 for try in 1 2 3; do
-  adb shell input tap "$(at "$WC-70-110")" "$(at "20+38")"
+  adb shell input tap "$(at "740-34-95")" "$(at "90+38")"
   wait_log "KelvpadTest. 1 fighter:" 40 && break
 done
 show 4-testing
@@ -65,7 +70,7 @@ sleep 5
 show 5-results
 adb logcat -d | grep "KelvpadReport" | sed 's/.*KelvpadReport/REPORT/'
 # Share is the first of the two buttons at the top right
-adb shell input tap "$(at "$WC-90-220-20-110")" "$(at "28+38")"
+adb shell input tap "$(at "740-34-190-20-95")" "$(at "90+38")"
 wait_log "shareText" 40 || fail "Share did nothing"
 sleep 8
 show 6-share

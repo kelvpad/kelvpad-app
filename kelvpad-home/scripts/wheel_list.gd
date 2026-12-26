@@ -33,6 +33,9 @@ var small_font: Font
 var scroll := 0.0             # current position (fractional while moving)
 var target := 0               # selected index it settles on
 var list_width_ratio := 0.62  # the list area: taps further right go to the host
+var left_margin := 0.0        # extra room on the left
+var center_ratio := 0.5       # where the selected name sits, from the top of the screen
+var top_limit := -1000.0      # names fade out above this line, and taps above it go to the host
 var _pressed := false
 var _press_pos := Vector2.ZERO
 var _press_time := 0.0
@@ -111,14 +114,14 @@ func _selected_size(i: int) -> float:
 
 ## Where the red brush stroke ends at its widest, so the console can stand clear of it.
 func brush_right() -> float:
-	return size.x * 0.07 + MAX_TEXT_WIDTH + 96.0
+	return left_margin + size.x * 0.07 + MAX_TEXT_WIDTH + 96.0
 
 
 func _row_origin(d: float) -> Vector2:
-	var cy := size.y * 0.5
+	var cy := size.y * center_ratio
 	var y := cy + _row_offset(d)
 	# names cascade on a gentle diagonal, like a wheel seen from the side
-	var x := size.x * 0.07 - d * 22.0 + d * d * 4.0
+	var x := left_margin + size.x * 0.07 - d * 22.0 + d * d * 4.0
 	return Vector2(x, y)
 
 
@@ -146,6 +149,9 @@ func _draw() -> void:
 		var fs := int(lerpf(_selected_size(i), SIZE_NEAR, ad) if ad <= 1.0 else _row_size(d))
 		var sel := clampf(1.0 - ad * 1.6, 0.0, 1.0)
 		var alpha := clampf(1.0 - (ad - 1.0) * 0.24, 0.0, 1.0) if ad > 1.0 else 1.0
+		alpha *= clampf((_row_origin(d).y - top_limit - 40.0) / 50.0, 0.0, 1.0)
+		if alpha <= 0.01:
+			continue
 		draw_set_transform_matrix(_row_xform(d))
 		var w1 := font.get_string_size(first, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var w2 := font.get_string_size(second, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -212,7 +218,7 @@ func _row_at(screen_pos: Vector2) -> int:
 		var fs := _row_size(d)
 		if absf(d) < 0.5 and items[i].has("lines"):
 			fs *= 1.35      # two lines are taller
-		if local.y > -fs * 0.9 and local.y < fs * 0.25 + 10.0 and local.x > -40.0 and local.x < size.x * 0.6:
+		if local.y > -fs * 0.9 - 8.0 and local.y < fs * 0.25 + 24.0 and local.x > -40.0 and local.x < size.x * list_width_ratio:
 			var dist := absf(local.y + fs * 0.35)
 			if dist < best_d:
 				best_d = dist
@@ -264,7 +270,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _on_tap(pos: Vector2) -> void:
-	if pos.x > size.x * list_width_ratio:
+	if pos.x > size.x * list_width_ratio or pos.y < top_limit:
 		tapped_outside.emit(pos)
 		return
 	var i := _row_at(pos)

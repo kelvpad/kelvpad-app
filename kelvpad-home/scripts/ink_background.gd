@@ -51,6 +51,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
+	if h > w:
+		_draw_tall(rng, w, h)
+		return
 	# a soft wash and the main navy stroke sweeping down behind the list
 	draw_colored_polygon(_stroke(rng, Vector2(0.12 * w, 1.15 * h), Vector2(0.44 * w, -0.15 * h), 0.62 * w, 26), NAVY_SOFT)
 	draw_colored_polygon(_stroke(rng, Vector2(0.08 * w, 1.15 * h), Vector2(0.33 * w, -0.15 * h), 0.46 * w, 18), NAVY)
@@ -73,3 +76,19 @@ func _draw() -> void:
 	var beam := Color(1, 1, 1, 0.35 + 0.05 * sin(_time * 1.2))
 	draw_circle(Vector2(0.74 * w, 0.42 * h), 0.42 * h, Color(0.86, 0.91, 1.0, 0.25))
 	draw_circle(Vector2(0.74 * w, 0.42 * h), 0.28 * h, beam)
+
+
+## Phone held upright: white behind the host, and one big navy stroke across the bottom, behind the names.
+func _draw_tall(rng: RandomNumberGenerator, w: float, h: float) -> void:
+	draw_circle(Vector2(0.62 * w, 0.24 * h), 0.62 * w, Color(0.86, 0.91, 1.0, 0.3))
+	var red := RED
+	red.a = 0.9
+	draw_colored_polygon(_stroke(rng, Vector2(1.02 * w, -0.05 * h), Vector2(0.72 * w, 0.75 * h), 0.09 * w, 5), red)
+	draw_colored_polygon(_stroke(rng, Vector2(-0.5 * w, 0.80 * h), Vector2(1.5 * w, 0.68 * h), 0.52 * h, 16), NAVY_SOFT)
+	draw_colored_polygon(_stroke(rng, Vector2(-0.6 * w, 0.86 * h), Vector2(1.6 * w, 0.74 * h), 0.50 * h, 14), NAVY)
+	draw_rect(Rect2(0, 0.8 * h, w, 0.2 * h), NAVY)
+	for k in 34:
+		var p := Vector2(rng.randf_range(0.0, 1.0) * w, rng.randf_range(0.34, 1.0) * h)
+		var c := NAVY if rng.randf() < 0.75 else RED
+		c.a = rng.randf_range(0.5, 0.95)
+		draw_circle(p, rng.randf_range(2.0, 8.0), c)
