@@ -247,6 +247,13 @@
     <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
 
 
+    <!-- Kelvpad games folders -->
+    <string name="kelvpad_settings_add_folder">Add a games folder</string>
+    <string name="kelvpad_settings_forget_folders">Forget games folders</string>
+    <string name="kelvpad_settings_forget_folders_description">Your files stay where they are</string>
+    <string name="kelvpad_settings_forget_folders_question">Kelvpad forgets all your games folders, and with them your favorites and last played games. Your files are not deleted. You can add the folders again.</string>
+    <string name="kelvpad_settings_forget">Forget</string>
+
     <!-- Kelvpad sounds -->
     <string name="kelvpad_settings_sound">Sound</string>
     <string name="kelvpad_settings_music">Music</string>

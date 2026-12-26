@@ -3,7 +3,7 @@
 Running list for the app, broken things first. Updated with every test build. The fighter has his own list in the
 owner's private `HANDOFF.md`; never put his files or pictures here.
 
-Last updated: 2026-12-26, with test build 7.
+Last updated: 2026-12-26, with test build 8.
 
 ## Broken or wrong
 1. Godot's light renderer draws no fighter or consoles on the emulator (its shaders need more room than the chip there
@@ -30,6 +30,8 @@ Last updated: 2026-12-26, with test build 7.
 1. "PC Engine": keep it, change it to "TurboGrafx-16", or show both?
 
 ## Fixed
+- Games vanished from the list: a second folder replaced the first, and failed scans emptied the list (build 8).
+- Games refused to start without the notifications permission and pointed to a screen that is gone (build 8).
 - Menu music with its own switch (build 6); softer, quieter and with vocal harmony, and it plays on
   through the game lists (build 7).
 - The ring cut through most consoles, and some touched their name (build 7).

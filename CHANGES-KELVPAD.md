@@ -191,3 +191,15 @@ by section 5(a) of the GNU General Public License version 3.
 - Menu music picked by the owner: "Carried Still" by Oraeth, from Pixabay (track 374547, Pixabay Content License: free for
   commercial use inside a work, no credit needed, not to be handed out by itself). Kept encrypted in `locked-assets/` and
   unlocked at build time; builds without the key play our own track.
+
+## 2026-12-26: games no longer vanish from the list (test build 8)
+
+- `KelvpadGameFolders.kt`: the app keeps every games folder the user chooses. Choosing a second one used to replace the
+  first, and its games vanished. Folders inside each other count once. Settings: "Add a games folder" and "Forget games
+  folders".
+- `LemuroidLibrary.kt`, `StorageAccessFrameworkProvider.kt`: games are only forgotten after a scan that could read
+  everything, not after one that failed or was interrupted.
+- `StorageFrameworkPickerLauncher.kt`: always asks Android to keep the permission for the chosen folder, also when the same
+  folder is chosen again.
+- `GameInteractor.kt`: games start without the notifications permission. Android does not need it for that, and the message
+  sent people to Lemuroid's old home screen, which the 3D menu replaced.

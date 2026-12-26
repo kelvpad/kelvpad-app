@@ -27,7 +27,6 @@ adb shell settings put global hide_error_dialogs 1
 sleep 60   # let Android finish applying the new screen size
 unblock
 adb install -r "$1" || fail "install"
-adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c; adb logcat -G 8M
 adb shell am start -n "$PKG/$ACT"
 for t in 1 2 3; do sleep 3; show "0-opening-$t"; done
@@ -146,6 +145,58 @@ tap 330 539; wait_log "openSystem" 20 || echo "NOTE: OPEN did nothing sideways"
 sleep 8; show 5b-games-sideways; back_to_menu
 adb shell settings put system user_rotation 0; sleep 15; show 5c-turned-back
 [ "$PID" = "$(adb shell pidof "$PKG:home3d")" ] || fail "the 3D screen restarted when the phone turned"
+
+# Games must stay in the list: choose a folder, play, close the app, open it again, add a second folder.
+adb shell mkdir -p /sdcard/KelvOne /sdcard/KelvTwo
+adb push /tmp/test.gb /sdcard/KelvOne/alpha.gb; adb push /tmp/test.gb /sdcard/KelvTwo/beta.gb
+games() { echo 'SELECT fileName FROM games ORDER BY fileName;' | adb shell run-as $PKG sqlite3 databases/retrograde | tr '\r\n' '  '; }
+tap_exact() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  read -r X Y <<< "$(adb exec-out cat /sdcard/ui.xml | python3 -c "
+import re,sys
+m=re.search(r'(?i)(?:text|content-desc)=\"'+re.escape(sys.argv[1])+r'\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]', sys.stdin.read())
+print(*(((int(m[1])+int(m[3]))//2, (int(m[2])+int(m[4]))//2) if m else ('','')))" "$1")"
+  [ -n "$X" ] && adb shell input tap "$X" "$Y"; }
+add_folder() { # name of a folder at the top of the phone's storage
+  tap_text "Add a games folder" || { echo "NOTE: no folder button"; return 1; }
+  sleep 8
+  if ! tap_exact "$1"; then
+    tap_exact "Show roots"; sleep 4; tap_text "sdk_gphone"; sleep 5
+    tap_exact "$1" || { show "folder-$1-missing"; echo "NOTE: folder $1 not found in Android's picker"; return 1; }
+  fi
+  sleep 5; tap_exact "Use this folder"; sleep 5; tap_exact "Allow"; sleep 20; }
+open_settings() { tap 674 94; wait_log "openScreen settings" 15; sleep 8; }
+adb logcat -c; open_settings
+if add_folder KelvOne; then
+  show 5d-folder; echo "games after the first folder: $(games)"
+  games | grep -q alpha.gb || fail "the game in the first folder was not found"
+  if games | grep -q made-up; then echo "NOTE: games that are not there were not forgotten"; fi
+  back_to_menu; sleep 5; echo "games after leaving: $(games)"
+  games | grep -q alpha.gb || fail "the game vanished after leaving"
+  adb shell am force-stop $PKG; sleep 3; adb logcat -c; adb shell am start -n "$PKG/$ACT"; wait_log "KelvpadPerf" 180; sleep 20
+  echo "games after closing and opening the app: $(games)"
+  games | grep -q alpha.gb || fail "the game vanished after closing the app"
+  open_settings; add_folder KelvTwo || true
+  show 5e-two-folders; echo "games after the second folder: $(games)"
+  games | grep -q alpha.gb || fail "the second folder made the first one's game vanish"
+  games | grep -q beta.gb || fail "the game in the second folder was not found"
+  # a scan that cannot read a folder must not empty the list
+  adb shell mv /sdcard/KelvOne /sdcard/KelvGone; tap_text "Rescan" || true; sleep 20
+  echo "games after a scan that could not read the first folder: $(games)"
+  games | grep -q alpha.gb || fail "a failed scan made the game vanish"
+  adb shell mv /sdcard/KelvGone /sdcard/KelvOne; tap_text "Rescan" || true; sleep 20
+  back_to_menu
+  open_console "openSystem gb -> GB" || echo "NOTE: Game Boy did not open"
+  sleep 8; show 5f-games-from-folders
+  if tap_text "alpha"; then
+    sleep 45; show 5g-playing-from-folder; echo "in front: $(front)"
+    adb shell input keyevent KEYCODE_BACK; sleep 20; echo "games after playing: $(games)"
+    games | grep -q alpha.gb || fail "the game vanished after playing"
+  fi
+  if front | grep -q MainActivity; then back_to_menu; fi
+fi
+if ! front | grep -q Home3DActivity; then
+  adb shell am force-stop $PKG; sleep 3; adb logcat -c; adb shell am start -n "$PKG/$ACT"; wait_log "KelvpadPerf" 180; sleep 20
+fi
 
 # the test button: run the whole test, look at the results page, open the share menu
 for try in 1 2 3; do

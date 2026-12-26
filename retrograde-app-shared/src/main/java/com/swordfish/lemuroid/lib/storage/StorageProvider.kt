@@ -37,6 +37,10 @@ interface StorageProvider {
 
     val enabledByDefault: Boolean
 
+    /** Kelvpad: whether the last listing could read everything. */
+    val lastScanComplete: Boolean
+        get() = true
+
     fun listBaseStorageFiles(): Flow<List<BaseStorageFile>>
 
     fun getInputStream(uri: Uri): InputStream?

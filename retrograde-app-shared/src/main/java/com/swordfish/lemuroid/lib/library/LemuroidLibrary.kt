@@ -34,6 +34,7 @@ import com.swordfish.lemuroid.lib.storage.StorageFile
 import com.swordfish.lemuroid.lib.storage.StorageProvider
 import com.swordfish.lemuroid.lib.storage.StorageProviderRegistry
 import dagger.Lazy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -55,12 +56,23 @@ class LemuroidLibrary(
     suspend fun indexLibrary() {
         val startedAtMs = System.currentTimeMillis()
 
-        try {
-            indexProviders(startedAtMs)
-        } catch (e: Throwable) {
-            Timber.e(e, "Library indexing stopped due to exception")
-        } finally {
+        // Kelvpad: forget games only after a scan that saw everything. It used to forget them after a scan that failed
+        // or was interrupted too, which emptied the library although the files were still there.
+        val complete =
+            try {
+                indexProviders(startedAtMs)
+                storageProviderRegistry.get().enabledProviders.all { it.lastScanComplete }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                Timber.e(e, "Library indexing stopped due to exception")
+                false
+            }
+
+        if (complete) {
             cleanUp(startedAtMs)
+        } else {
+            Timber.w("Not everything could be read: keeping all games")
         }
 
         val executionTime = System.currentTimeMillis() - startedAtMs

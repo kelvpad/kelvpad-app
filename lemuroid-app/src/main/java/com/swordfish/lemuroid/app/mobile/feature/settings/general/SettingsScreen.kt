@@ -1,10 +1,13 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.general
 
 import android.net.Uri
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,6 +30,7 @@ import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.indexPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.intPreferenceState
 import com.swordfish.lemuroid.app.utils.android.stringListResource
+import com.swordfish.lemuroid.lib.storage.local.KelvpadGameFolders
 
 @Composable
 fun SettingsScreen(
@@ -53,6 +57,7 @@ fun SettingsScreen(
         RomsSettings(
             state = state,
             onChangeFolder = { viewModel.changeLocalStorageFolder() },
+            onForgetFolders = { viewModel.forgetGameFolders() },
             indexingInProgress = indexingInProgress,
             scanInProgress = scanInProgress,
         )
@@ -222,28 +227,38 @@ private fun GeneralSettings() {
 private fun RomsSettings(
     state: SettingsViewModel.State,
     onChangeFolder: () -> Unit,
+    onForgetFolders: () -> Unit,
     indexingInProgress: Boolean,
     scanInProgress: Boolean,
 ) {
     val context = LocalContext.current
 
-    val currentDirectory = state.currentDirectory
-    val emptyDirectory = stringResource(R.string.none)
-
-    val currentDirectoryName =
+    val noFolder = stringResource(R.string.none)
+    val folderNames =
         remember(state.currentDirectory) {
-            runCatching {
-                DocumentFile.fromTreeUri(context, Uri.parse(currentDirectory))?.name
-            }.getOrNull() ?: emptyDirectory
+            KelvpadGameFolders.list(context)
+                .mapNotNull { runCatching { DocumentFile.fromTreeUri(context, Uri.parse(it))?.name }.getOrNull() }
         }
+    val askToForget = remember { mutableStateOf(false) }
+    if (askToForget.value) {
+        ForgetFoldersDialog(onForgetFolders) { askToForget.value = false }
+    }
 
     LemuroidCardSettingsGroup(title = { Text(text = stringResource(id = R.string.roms)) }) {
         LemuroidSettingsMenuLink(
-            title = { Text(text = stringResource(id = R.string.directory)) },
-            subtitle = { Text(text = currentDirectoryName) },
+            title = { Text(text = stringResource(id = R.string.kelvpad_settings_add_folder)) },
+            subtitle = { Text(text = folderNames.joinToString().ifEmpty { noFolder }) },
             onClick = { onChangeFolder() },
             enabled = !indexingInProgress,
         )
+        if (folderNames.isNotEmpty()) {
+            LemuroidSettingsMenuLink(
+                title = { Text(text = stringResource(id = R.string.kelvpad_settings_forget_folders)) },
+                subtitle = { Text(text = stringResource(id = R.string.kelvpad_settings_forget_folders_description)) },
+                onClick = { askToForget.value = true },
+                enabled = !indexingInProgress,
+            )
+        }
         if (scanInProgress) {
             LemuroidSettingsMenuLink(
                 title = { Text(text = stringResource(id = R.string.stop)) },
@@ -257,4 +272,27 @@ private fun RomsSettings(
             )
         }
     }
+}
+
+@Composable
+private fun ForgetFoldersDialog(
+    onForget: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(id = R.string.kelvpad_settings_forget_folders)) },
+        text = { Text(text = stringResource(id = R.string.kelvpad_settings_forget_folders_question)) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onForget()
+                    onDismiss()
+                },
+            ) { Text(text = stringResource(id = R.string.kelvpad_settings_forget)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(text = stringResource(id = R.string.cancel)) }
+        },
+    )
 }

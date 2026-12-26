@@ -56,4 +56,8 @@ class SettingsViewModel(
     fun changeLocalStorageFolder() {
         settingsInteractor.changeLocalStorageFolder()
     }
+
+    fun forgetGameFolders() {
+        settingsInteractor.forgetGameFolders()
+    }
 }

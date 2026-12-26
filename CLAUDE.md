@@ -94,6 +94,7 @@ pedestals, "lock to landscape"). `list_menu.tscn` and `pedestals.tscn` stay in t
 - Later, only when the owner says so: a "VS" opening with both faces and round dots in the fight; a prize wheel (looks
   only: gi and fire colors, lair looks, console skins, win poses; a free daily spin and one for watching an ad; show
   the chances; never money, games or saves); console skins of our own design.
+- Games folders: every folder the user chooses is kept. Never forget games after a scan that failed or was interrupted.
 - Sound (owner, 2026-12-26): the menu music is "Carried Still" by Oraeth (Pixabay), his pick, played quietly. Its license
   forbids handing it out by itself, so it is only in the repo encrypted (`locked-assets/`); our own track is the spare.
   It plays on through the game lists, search and settings, and stops for games. And soft

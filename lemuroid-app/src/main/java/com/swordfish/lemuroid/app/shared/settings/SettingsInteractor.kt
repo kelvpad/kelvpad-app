@@ -5,6 +5,7 @@ import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.shared.storage.cache.CacheCleanerWork
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
+import com.swordfish.lemuroid.lib.storage.local.KelvpadGameFolders
 
 class SettingsInteractor(
     private val context: Context,
@@ -12,6 +13,12 @@ class SettingsInteractor(
 ) {
     fun changeLocalStorageFolder() {
         StorageFrameworkPickerLauncher.pickFolder(context)
+    }
+
+    /** Kelvpad: forgets the games folders and with them their games. The files stay where they are. */
+    fun forgetGameFolders() {
+        KelvpadGameFolders.forgetAll(context)
+        LibraryIndexScheduler.scheduleLibrarySync(context.applicationContext)
     }
 
     fun resetAllSettings() {
